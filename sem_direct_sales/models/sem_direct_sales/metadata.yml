@@ -1,0 +1,631 @@
+name: sem_direct_sales
+description: Direct Sales Transactions provides direct sales transaction details linked
+  to invoices and delivery orders. It includes transaction dates, products, customers,
+  sales organization attributes, shipping quantities, weights, volumes, invoice amounts,
+  and unit prices for sales analysis.
+properties:
+  description: Direct Sales Transactions
+table_reference:
+  schema: GeneralPurposeDB
+  table: SEM_DIRECT_SALES
+columns:
+- name: BUSINESS_LINE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Business line
+    description: Business line associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_TRANSACTION_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales transaction identifier
+    description: Unique identifier for a direct sales transaction record.
+    type_basis: from catalog dictionary type varchar(100)
+- name: SOURCE_SYSTEM_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Source system identifier
+    description: Identifier of the source system for the direct sales transaction
+      record.
+    type_basis: from catalog dictionary type varchar(10)
+- name: INVOICE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice number
+    description: Reference number identifying a direct sales invoice.
+    type_basis: from catalog dictionary type varchar(16)
+- name: INVOICE_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice line number
+    description: Identifier or sequence number for a line item within an invoice.
+    type_basis: from catalog dictionary type varchar(6)
+- name: INVOICE_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice type
+    description: Type code identifying the kind of invoice associated with the direct
+      sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DELIVERY_ORDER_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery order number
+    description: Reference number identifying the delivery order associated with a
+      direct sales transaction.
+    type_basis: from catalog dictionary type varchar(18)
+- name: DELIVERY_ORDER_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery order line number
+    description: Identifier for the line item within a delivery order, stored as a
+      nullable text value of up to 11 characters.
+    type_basis: from catalog dictionary type varchar(11)
+- name: INVOICE_DATE
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice date
+    description: Date on which the sales invoice was issued for the direct sales transaction.
+    type_basis: from catalog dictionary type date
+- name: CALENDAR_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar year
+    description: Calendar year of the direct sales transaction invoice date.
+    type_basis: from catalog dictionary type int(4)
+- name: CALENDAR_QUARTER
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar quarter
+    description: Calendar quarter in which the direct sales transaction occurred,
+      typically represented as 1 through 4.
+    type_basis: from catalog dictionary type int(1)
+- name: CALENDAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar month
+    description: Numeric calendar month associated with the sales transaction or invoice
+      date, ranging from 1 to 12.
+    type_basis: from catalog dictionary type int(2)
+- name: MONTH_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Month name
+    description: Name of the calendar month associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(25)
+- name: YEAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Year and month
+    description: Calendar year and month represented as a six-digit YYYYMM value for
+      the sales transaction.
+    type_basis: from catalog dictionary type int(6)
+- name: WEEK_OF_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Week of year
+    description: Calendar week number of the year associated with the sales transaction.
+    type_basis: from catalog dictionary type int(2)
+- name: FISCAL_YEAR
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Fiscal year
+    description: Fiscal year associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: IS_HOLIDAY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday indicator
+    description: Indicates whether the direct sales transaction date falls on a holiday.
+    type_basis: from catalog dictionary type varchar(1)
+- name: HOLIDAY_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday name
+    description: Name of the holiday associated with the sales transaction date, when
+      applicable.
+    type_basis: from catalog dictionary type varchar(100)
+- name: PRODUCT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product code
+    description: Product code identifying the product associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product name
+    description: Name of the product associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_GROUP_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product group code
+    description: Code identifying the product group associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(9)
+- name: PRODUCT_GROUP_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product group name
+    description: Name of the product group associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(60)
+- name: CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer code
+    description: Code identifying the customer associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(20)
+- name: CUSTOMER_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer name
+    description: Name of the customer associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(35)
+- name: CUSTOMER_SHORT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer short name
+    description: Short name or abbreviated identifier of the customer associated with
+      the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: SOLD_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sold-to customer code
+    description: Code identifying the customer to whom the sale was made.
+    type_basis: from catalog dictionary type varchar(10)
+- name: SHIP_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Ship-to customer code
+    description: Code identifying the customer to whom the goods were shipped.
+    type_basis: from catalog dictionary type varchar(10)
+- name: CUSTOMER_GROUP
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer group
+    description: Classification group assigned to the customer in the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(16)
+- name: CUSTOMER_GROUP_2_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer group level 2 name
+    description: Name of the second-level customer group classification associated
+      with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_GROUP_5_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer group level 5 name
+    description: Name of the level 5 customer group associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_CITY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer city
+    description: City of the customer associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(35)
+- name: CUSTOMER_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer classification
+    description: Classification of the customer associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(100)
+- name: DIRECT_CUSTOMER_GROUP
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Direct customer group
+    description: Direct customer group classification associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(100)
+- name: INDUSTRY_CLASSIFICATION_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Industry classification code
+    description: Code identifying the industry classification associated with the
+      sales record.
+    type_basis: from catalog dictionary type varchar(20)
+- name: INDUSTRY_SECTION
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Industry section
+    description: Industry section associated with the direct sales record.
+    type_basis: from catalog dictionary type varchar(1000)
+- name: INDUSTRY_DIVISION
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Industry division
+    description: Industry division classification associated with the direct sales
+      transaction or customer.
+    type_basis: from catalog dictionary type varchar(1000)
+- name: INDUSTRY_CLASSIFICATION_DESCRIPTION
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Industry classification description
+    description: Textual description of the customer's industry classification.
+    type_basis: from catalog dictionary type varchar(1000)
+- name: SALES_AREA_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area code
+    description: Code identifying the sales area associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: SALES_AREA_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area name
+    description: Name of the sales area associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: REGIONAL_OFFICE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office code
+    description: Code identifying the regional office associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: REGIONAL_OFFICE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office name
+    description: Name of the regional office associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: ZONE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales zone code
+    description: Code identifying the sales zone associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(3)
+- name: ZONE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales zone name
+    description: Name of the sales zone associated with the direct sales transaction.
+    type_basis: from catalog dictionary type longtext
+- name: SALES_STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales state code
+    description: Two-character code identifying the state associated with the sale.
+    type_basis: from catalog dictionary type varchar(2)
+- name: SALES_STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales state name
+    description: Name of the state associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(25)
+- name: CUSTOMER_STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer state code
+    description: Two-character code identifying the customer's state.
+    type_basis: from catalog dictionary type varchar(2)
+- name: CUSTOMER_STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer state name
+    description: Name of the state associated with the customer.
+    type_basis: from catalog dictionary type varchar(25)
+- name: DISTRICT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales district code
+    description: Four-character code identifying the sales district associated with
+      the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DISTRICT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales district name
+    description: Name of the district associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: SBU_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit code
+    description: Code identifying the strategic business unit associated with the
+      direct sales transaction.
+    type_basis: from catalog dictionary type longtext
+- name: SBU_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit name
+    description: Name of the strategic business unit associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type longtext
+- name: DISTRIBUTION_CHANNEL_NM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Distribution channel name
+    description: Name of the distribution channel associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_DIVISION_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales division name
+    description: Name of the sales division associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: PLANT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant code
+    description: Code identifying the plant associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: PLANT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant name
+    description: Name of the plant associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: MRN_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms: []
+    description: Column MRN_CODE from GeneralPurposeDB.SEM_DIRECT_SALES.
+    type_basis: from catalog dictionary type varchar(21)
+- name: MRN_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms: []
+    description: Column MRN_NAME from GeneralPurposeDB.SEM_DIRECT_SALES.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SHIPPED_QUANTITY
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Shipped product quantity
+    description: Quantity of product shipped for the direct sales transaction, recorded
+      as a decimal value.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: QUANTITY_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Quantity unit of measure
+    description: Unit of measure for the shipped quantity.
+    type_basis: from catalog dictionary type varchar(3)
+- name: NET_WEIGHT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product net weight
+    description: Net weight of products in the direct sales transaction, recorded
+      as a decimal value.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: WEIGHT_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Weight Unit
+    description: Unit of measure for the recorded weight or net weight.
+    type_basis: from catalog dictionary type varchar(3)
+- name: SALES_VOLUME
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales Volume
+    description: Sales volume for the direct sales transaction; unit is unspecified.
+    type_basis: from catalog dictionary type decimal(37,6)
+- name: VOLUME_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales Volume Unit
+    description: Unit of measure for the sales volume.
+    type_basis: from catalog dictionary type varchar(3)
+- name: INVOICE_AMOUNT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Value
+    description: Invoice amount for the direct sales transaction, stored as a nullable
+      decimal value; currency is not specified.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Price per Unit
+    description: Unit price for the direct sales transaction, expressed as a decimal
+      amount per sales unit.
+    type_basis: from catalog dictionary type decimal(26,8)
+- name: UNIT_PRICE_PER_MT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Price per Metric Ton
+    description: Unit price per metric ton for the direct sales transaction; may be
+      null.
+    type_basis: from catalog dictionary type decimal(47,18)

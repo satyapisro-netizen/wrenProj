@@ -1,0 +1,940 @@
+{
+  "catalog": "wren",
+  "schema": "GeneralPurposeDB",
+  "models": [
+    {
+      "name": "sem_lubes_sales",
+      "description": "Invoice-line-level lubricant sales data covering dedicated Lubes SBU and Retail-channel lubricant transactions from current and legacy source systems. Use this model for lubricant and grease sales value, quantity, net weight, volume, product, customer, source segment, zone, regional office, sales area, sales state, customer state, district and plant analysis. Use INVOICE_DATE as the default date. Sales value, revenue, turnover and invoice value mean SUM(INVOICE_AMOUNT). For Lubes, net weight is the preferred physical measure when users ask for weight or tonnage, but aggregate NET_WEIGHT only within the same WEIGHT_UOM. Sales volume means SUM(SALES_VOLUME) and may be aggregated only within the same VOLUME_UOM; otherwise group by VOLUME_UOM. Shipped quantity may be aggregated only within the same QUANTITY_UOM. Invoice count means COUNT(DISTINCT INVOICE_NUMBER). Customer count means COUNT(DISTINCT CUSTOMER_CODE). Product count means COUNT(DISTINCT PRODUCT_CODE). Do not SUM or use a simple AVG of UNIT_PRICE or UNIT_PRICE_PER_MT. Use LUBES_SOURCE_SEGMENT to distinguish dedicated Lubes SBU sales from Retail-channel lubricant sales. Sales state means SALES_STATE_NAME; customer location state means CUSTOMER_STATE_NAME; zone means ZONE_NAME; region or RO means REGIONAL_OFFICE_NAME; sales area means SALES_AREA_NAME.",
+      "properties": {
+        "description": "Governed Lubes Sales semantic model at invoice-line grain",
+        "businessRules": "Invoice-line-level lubricant sales data covering dedicated Lubes SBU and Retail-channel lubricant transactions from current and legacy source systems. Use this model for lubricant and grease sales value, quantity, net weight, volume, product, customer, source segment, zone, regional office, sales area, sales state, customer state, district and plant analysis. Use INVOICE_DATE as the default date. Sales value, revenue, turnover and invoice value mean SUM(INVOICE_AMOUNT). For Lubes, net weight is the preferred physical measure when users ask for weight or tonnage, but aggregate NET_WEIGHT only within the same WEIGHT_UOM. Sales volume means SUM(SALES_VOLUME) and may be aggregated only within the same VOLUME_UOM; otherwise group by VOLUME_UOM. Shipped quantity may be aggregated only within the same QUANTITY_UOM. Invoice count means COUNT(DISTINCT INVOICE_NUMBER). Customer count means COUNT(DISTINCT CUSTOMER_CODE). Product count means COUNT(DISTINCT PRODUCT_CODE). Do not SUM or use a simple AVG of UNIT_PRICE or UNIT_PRICE_PER_MT. Use LUBES_SOURCE_SEGMENT to distinguish dedicated Lubes SBU sales from Retail-channel lubricant sales. Sales state means SALES_STATE_NAME; customer location state means CUSTOMER_STATE_NAME; zone means ZONE_NAME; region or RO means REGIONAL_OFFICE_NAME; sales area means SALES_AREA_NAME.",
+        "metricDefinitions": [
+          {
+            "name": "total_sales_value",
+            "expression": "SUM(INVOICE_AMOUNT)",
+            "synonyms": [
+              "sales",
+              "sales value",
+              "revenue",
+              "turnover",
+              "invoice value"
+            ]
+          },
+          {
+            "name": "total_net_weight",
+            "expression": "SUM(NET_WEIGHT)",
+            "constraint": "Preferred Lubes physical measure for weight or tonnage. Use only within one WEIGHT_UOM; otherwise group by WEIGHT_UOM."
+          },
+          {
+            "name": "total_sales_volume",
+            "expression": "SUM(SALES_VOLUME)",
+            "constraint": "Use only within one VOLUME_UOM; otherwise group by VOLUME_UOM."
+          },
+          {
+            "name": "total_shipped_quantity",
+            "expression": "SUM(SHIPPED_QUANTITY)",
+            "constraint": "Use only within one QUANTITY_UOM; otherwise group by QUANTITY_UOM."
+          },
+          {
+            "name": "invoice_count",
+            "expression": "COUNT(DISTINCT INVOICE_NUMBER)"
+          },
+          {
+            "name": "customer_count",
+            "expression": "COUNT(DISTINCT CUSTOMER_CODE)"
+          },
+          {
+            "name": "product_count",
+            "expression": "COUNT(DISTINCT PRODUCT_CODE)"
+          },
+          {
+            "name": "transaction_count",
+            "expression": "COUNT(*)"
+          },
+          {
+            "name": "average_realization_by_weight",
+            "expression": "SUM(INVOICE_AMOUNT) / NULLIF(SUM(NET_WEIGHT), 0)",
+            "constraint": "Use only within one WEIGHT_UOM."
+          },
+          {
+            "name": "average_realization_by_volume",
+            "expression": "SUM(INVOICE_AMOUNT) / NULLIF(SUM(SALES_VOLUME), 0)",
+            "constraint": "Use only within one VOLUME_UOM."
+          }
+        ]
+      },
+      "tableReference": {
+        "schema": "GeneralPurposeDB",
+        "table": "SEM_LUBES_SALES"
+      },
+      "columns": [
+        {
+          "name": "BUSINESS_LINE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "business line",
+              "Lubes business",
+              "lubricants business"
+            ],
+            "description": "Business-line classification for the record. The value is LUBES.",
+            "typeBasis": "from catalog dictionary type varchar(21)"
+          }
+        },
+        {
+          "name": "LUBES_SOURCE_SEGMENT",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Lubes source segment",
+              "source segment",
+              "Lubes SBU",
+              "Retail-channel Lubes",
+              "dedicated Lubes",
+              "Retail Lubes"
+            ],
+            "description": "Classification identifying whether the transaction belongs to the dedicated Lubes SBU, Retail-channel Lubes, legacy Lubes SBU or legacy Retail-channel Lubes. Use this field for channel or source-segment comparisons.",
+            "typeBasis": "from catalog dictionary type varchar(27)"
+          }
+        },
+        {
+          "name": "SALES_TRANSACTION_ID",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "sales transaction ID",
+              "transaction ID",
+              "source transaction identifier"
+            ],
+            "description": "Source transaction identifier for the lubricant sales record. It may not be globally unique by itself across source systems; use it together with SOURCE_SYSTEM_ID and invoice-line identifiers for traceability.",
+            "typeBasis": "from catalog dictionary type varchar(100)"
+          }
+        },
+        {
+          "name": "SOURCE_SYSTEM_ID",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Source System ID"
+            ],
+            "description": "Identifier of the originating source system for the sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(10)"
+          }
+        },
+        {
+          "name": "INVOICE_NUMBER",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "invoice number",
+              "invoice reference",
+              "bill number"
+            ],
+            "description": "Reference number identifying the lubricant sales invoice. Use COUNT(DISTINCT INVOICE_NUMBER) for invoice count.",
+            "typeBasis": "from catalog dictionary type varchar(16)"
+          }
+        },
+        {
+          "name": "INVOICE_LINE_NUMBER",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Invoice Line Number"
+            ],
+            "description": "Identifier for the line item within a sales invoice.",
+            "typeBasis": "from catalog dictionary type varchar(6)"
+          }
+        },
+        {
+          "name": "INVOICE_TYPE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Invoice Type"
+            ],
+            "description": "Code identifying the type or category of invoice associated with the sales transaction.",
+            "typeBasis": "from catalog dictionary type varchar(4)"
+          }
+        },
+        {
+          "name": "DELIVERY_ORDER_NUMBER",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Delivery Order Number"
+            ],
+            "description": "Delivery order reference number associated with the lubricant sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(18)"
+          }
+        },
+        {
+          "name": "DELIVERY_ORDER_LINE_NUMBER",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Delivery Order Line Number"
+            ],
+            "description": "Identifier for the specific line item within a delivery order.",
+            "typeBasis": "from catalog dictionary type varchar(11)"
+          }
+        },
+        {
+          "name": "INVOICE_DATE",
+          "type": "DATE",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "invoice date",
+              "sales date",
+              "transaction date",
+              "billing date"
+            ],
+            "description": "Default business date for lubricant sales analysis. Date on which the lubricant sales invoice was issued.",
+            "typeBasis": "from catalog dictionary type date"
+          }
+        },
+        {
+          "name": "CALENDAR_YEAR",
+          "type": "INTEGER",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Calendar Year"
+            ],
+            "description": "Calendar year associated with the lubricant sales transaction or invoice date.",
+            "typeBasis": "from catalog dictionary type int(4)"
+          }
+        },
+        {
+          "name": "CALENDAR_QUARTER",
+          "type": "INTEGER",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Calendar Quarter"
+            ],
+            "description": "Calendar quarter associated with the invoice date, typically 1 through 4.",
+            "typeBasis": "from catalog dictionary type int(1)"
+          }
+        },
+        {
+          "name": "CALENDAR_MONTH",
+          "type": "INTEGER",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Calendar Month"
+            ],
+            "description": "Numeric calendar month of the invoice date, typically ranging from 1 for January through 12 for December.",
+            "typeBasis": "from catalog dictionary type int(2)"
+          }
+        },
+        {
+          "name": "MONTH_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Month Name"
+            ],
+            "description": "Name of the calendar month associated with the invoice date.",
+            "typeBasis": "from catalog dictionary type varchar(25)"
+          }
+        },
+        {
+          "name": "YEAR_MONTH",
+          "type": "INTEGER",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Year and Month"
+            ],
+            "description": "Calendar year and month associated with the transaction invoice date, represented as YYYYMM.",
+            "typeBasis": "from catalog dictionary type int(6)"
+          }
+        },
+        {
+          "name": "WEEK_OF_YEAR",
+          "type": "INTEGER",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Week of Year"
+            ],
+            "description": "Calendar week number associated with the invoice date.",
+            "typeBasis": "from catalog dictionary type int(2)"
+          }
+        },
+        {
+          "name": "FISCAL_YEAR",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "fiscal year",
+              "financial year",
+              "FY"
+            ],
+            "description": "Financial year associated with the lubricant sales transaction. Use for FY and financial-year questions.",
+            "typeBasis": "from catalog dictionary type varchar(50)"
+          }
+        },
+        {
+          "name": "IS_HOLIDAY",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Holiday Indicator"
+            ],
+            "description": "Indicates whether the invoice date is a holiday, using a one-character flag.",
+            "typeBasis": "from catalog dictionary type varchar(1)"
+          }
+        },
+        {
+          "name": "HOLIDAY_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Holiday Name"
+            ],
+            "description": "Name of the holiday associated with the invoice date, if applicable.",
+            "typeBasis": "from catalog dictionary type varchar(100)"
+          }
+        },
+        {
+          "name": "PRODUCT_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "product code",
+              "material code",
+              "lubricant code",
+              "lube product code"
+            ],
+            "description": "Code identifying the lubricant product or material.",
+            "typeBasis": "from catalog dictionary type varchar(40)"
+          }
+        },
+        {
+          "name": "PRODUCT_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "product",
+              "product name",
+              "material",
+              "lubricant",
+              "lubricating oil",
+              "lube oil",
+              "grease"
+            ],
+            "description": "Name of the lubricant product or material sold in the transaction.",
+            "typeBasis": "from catalog dictionary type varchar(40)"
+          }
+        },
+        {
+          "name": "PRODUCT_GROUP_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Product Group Code"
+            ],
+            "description": "Code identifying the lubricant product group.",
+            "typeBasis": "from catalog dictionary type varchar(9)"
+          }
+        },
+        {
+          "name": "PRODUCT_GROUP_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "product group",
+              "material group",
+              "lubricant category",
+              "lube category",
+              "product category"
+            ],
+            "description": "Standard lubricant product group associated with the transaction.",
+            "typeBasis": "from catalog dictionary type varchar(60)"
+          }
+        },
+        {
+          "name": "CUSTOMER_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "customer code",
+              "customer ID",
+              "dealer code",
+              "distributor code"
+            ],
+            "description": "Code identifying the Lubes customer. Use for distinct customer counts.",
+            "typeBasis": "from catalog dictionary type varchar(20)"
+          }
+        },
+        {
+          "name": "CUSTOMER_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "customer",
+              "customer name",
+              "dealer",
+              "distributor",
+              "Lubes customer"
+            ],
+            "description": "Name of the customer, dealer or distributor associated with the lubricant transaction.",
+            "typeBasis": "from catalog dictionary type varchar(35)"
+          }
+        },
+        {
+          "name": "CUSTOMER_SHORT_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Short Customer Name"
+            ],
+            "description": "Abbreviated name of the customer associated with the lubricant sales transaction.",
+            "typeBasis": "from catalog dictionary type varchar(40)"
+          }
+        },
+        {
+          "name": "SOLD_TO_CUSTOMER_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Sold-To Customer Code"
+            ],
+            "description": "Code identifying the customer to whom the lubricant sale was sold.",
+            "typeBasis": "from catalog dictionary type varchar(10)"
+          }
+        },
+        {
+          "name": "SHIP_TO_CUSTOMER_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Ship-To Customer Code"
+            ],
+            "description": "Code identifying the customer location where the lubricant shipment is delivered.",
+            "typeBasis": "from catalog dictionary type varchar(10)"
+          }
+        },
+        {
+          "name": "CUSTOMER_GROUP",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Customer Group"
+            ],
+            "description": "Customer group classification for the lubricant sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(16)"
+          }
+        },
+        {
+          "name": "CUSTOMER_GROUP_2_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Second-Level Customer Group Name"
+            ],
+            "description": "Name of the second-level customer grouping associated with the sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(40)"
+          }
+        },
+        {
+          "name": "CUSTOMER_GROUP_5_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Level 5 customer group name"
+            ],
+            "description": "Name of the level 5 customer group associated with the sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(40)"
+          }
+        },
+        {
+          "name": "CUSTOMER_CITY",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Customer city"
+            ],
+            "description": "City of the customer associated with the lubricant sales transaction.",
+            "typeBasis": "from catalog dictionary type varchar(35)"
+          }
+        },
+        {
+          "name": "SALES_AREA_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Sales area identifier"
+            ],
+            "description": "Code identifying the sales area associated with the lubricant sales transaction.",
+            "typeBasis": "from catalog dictionary type varchar(4)"
+          }
+        },
+        {
+          "name": "SALES_AREA_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "sales area",
+              "sales area name"
+            ],
+            "description": "Name of the sales area associated with the lubricant transaction. Use for sales-area analysis.",
+            "typeBasis": "from catalog dictionary type varchar(30)"
+          }
+        },
+        {
+          "name": "REGIONAL_OFFICE_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Regional office identifier"
+            ],
+            "description": "Code identifying the regional office associated with the sales transaction.",
+            "typeBasis": "from catalog dictionary type varchar(4)"
+          }
+        },
+        {
+          "name": "REGIONAL_OFFICE_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "regional office",
+              "region",
+              "RO",
+              "Lubes regional office"
+            ],
+            "description": "Name of the regional office associated with the lubricant sales transaction. Use when the user asks for region or RO.",
+            "typeBasis": "from catalog dictionary type varchar(30)"
+          }
+        },
+        {
+          "name": "ZONE_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Sales zone identifier"
+            ],
+            "description": "Code identifying the sales zone associated with the transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(3)"
+          }
+        },
+        {
+          "name": "ZONE_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "zone",
+              "zone name",
+              "sales zone",
+              "zonal office"
+            ],
+            "description": "Name of the organizational sales zone associated with the lubricant sales transaction.",
+            "typeBasis": "from catalog dictionary type longtext"
+          }
+        },
+        {
+          "name": "SALES_STATE_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Transaction state code"
+            ],
+            "description": "Two-character code identifying the state associated with the sales transaction.",
+            "typeBasis": "from catalog dictionary type varchar(2)"
+          }
+        },
+        {
+          "name": "SALES_STATE_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "sales state",
+              "transaction state",
+              "state-wise sales",
+              "state"
+            ],
+            "description": "State associated with the sales transaction or sales hierarchy. Use this field for state-wise sales unless the user specifically asks for customer location state.",
+            "typeBasis": "from catalog dictionary type varchar(25)"
+          }
+        },
+        {
+          "name": "CUSTOMER_STATE_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Customer state identifier"
+            ],
+            "description": "Two-character code identifying the customer's state.",
+            "typeBasis": "from catalog dictionary type varchar(2)"
+          }
+        },
+        {
+          "name": "CUSTOMER_STATE_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "customer state",
+              "customer location state",
+              "customer geography"
+            ],
+            "description": "State derived from the customer location. Use this field only when the user asks for customer state or customer location.",
+            "typeBasis": "from catalog dictionary type varchar(25)"
+          }
+        },
+        {
+          "name": "DISTRICT_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "District identifier"
+            ],
+            "description": "Code identifying the district associated with the sales transaction.",
+            "typeBasis": "from catalog dictionary type varchar(4)"
+          }
+        },
+        {
+          "name": "DISTRICT_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "District"
+            ],
+            "description": "Name of the district associated with the sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(50)"
+          }
+        },
+        {
+          "name": "SBU_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Strategic business unit identifier"
+            ],
+            "description": "Code identifying the strategic business unit associated with the lubricant sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(4)"
+          }
+        },
+        {
+          "name": "SBU_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Strategic business unit"
+            ],
+            "description": "Name of the strategic business unit associated with the lubricant sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(30)"
+          }
+        },
+        {
+          "name": "DISTRIBUTION_CHANNEL_NM",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Distribution channel"
+            ],
+            "description": "Name of the distribution channel associated with the lubricant sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(21)"
+          }
+        },
+        {
+          "name": "SALES_DIVISION_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Sales division"
+            ],
+            "description": "Name of the sales division associated with the lubricant sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(21)"
+          }
+        },
+        {
+          "name": "PLANT_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Plant identifier"
+            ],
+            "description": "Code identifying the plant associated with the lubricant sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(30)"
+          }
+        },
+        {
+          "name": "PLANT_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Plant"
+            ],
+            "description": "Name of the plant associated with the lubricant sales transaction line.",
+            "typeBasis": "from catalog dictionary type varchar(40)"
+          }
+        },
+        {
+          "name": "MRN_CODE",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "MRN code"
+            ],
+            "description": "MRN code associated with the customer or lubricant sales record. Use only when explicitly requested.",
+            "typeBasis": "from catalog dictionary type varchar(21)"
+          }
+        },
+        {
+          "name": "MRN_NAME",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "MRN",
+              "MRN name"
+            ],
+            "description": "MRN name associated with the customer or lubricant sales record. Use for MRN-level grouping and filtering.",
+            "typeBasis": "from catalog dictionary type varchar(35)"
+          }
+        },
+        {
+          "name": "SHIPPED_QUANTITY",
+          "type": "DECIMAL",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "shipped quantity",
+              "quantity shipped",
+              "dispatch quantity",
+              "quantity supplied"
+            ],
+            "description": "Quantity shipped for the lubricant transaction line. Aggregate only within the same QUANTITY_UOM; otherwise group by QUANTITY_UOM.",
+            "typeBasis": "from catalog dictionary type decimal(18,6)"
+          }
+        },
+        {
+          "name": "QUANTITY_UOM",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Quantity unit"
+            ],
+            "description": "Unit of measure for the shipped quantity.",
+            "typeBasis": "from catalog dictionary type varchar(3)"
+          }
+        },
+        {
+          "name": "NET_WEIGHT",
+          "type": "DECIMAL",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "net weight",
+              "Lubes weight",
+              "lubricant weight",
+              "tonnage",
+              "sales weight"
+            ],
+            "description": "Net product weight for the lubricant transaction line. This is the preferred Lubes physical measure for weight or tonnage analysis. Aggregate only within the same WEIGHT_UOM; otherwise group by WEIGHT_UOM.",
+            "typeBasis": "from catalog dictionary type decimal(18,6)"
+          }
+        },
+        {
+          "name": "WEIGHT_UOM",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Weight unit"
+            ],
+            "description": "Unit of measure for the shipped weight or net weight.",
+            "typeBasis": "from catalog dictionary type varchar(3)"
+          }
+        },
+        {
+          "name": "SALES_VOLUME",
+          "type": "DECIMAL",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "sales volume",
+              "Lubes volume",
+              "lubricant volume",
+              "volume sold",
+              "quantity sold"
+            ],
+            "description": "Lubricant sales volume for the transaction line. The unit is provided by VOLUME_UOM. Sum only within the same VOLUME_UOM; otherwise group by VOLUME_UOM.",
+            "typeBasis": "from catalog dictionary type decimal(37,6)"
+          }
+        },
+        {
+          "name": "VOLUME_UOM",
+          "type": "VARCHAR",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "Volume unit"
+            ],
+            "description": "Unit of measure for the reported sales volume.",
+            "typeBasis": "from catalog dictionary type varchar(3)"
+          }
+        },
+        {
+          "name": "INVOICE_AMOUNT",
+          "type": "DECIMAL",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "sales value",
+              "revenue",
+              "turnover",
+              "invoice value",
+              "sales amount"
+            ],
+            "description": "Invoice monetary amount for a lubricant sales transaction line. Use SUM(INVOICE_AMOUNT) for sales value, revenue, turnover, invoice value or sales amount. Currency must be interpreted according to source configuration.",
+            "typeBasis": "from catalog dictionary type decimal(22,4)"
+          }
+        },
+        {
+          "name": "UNIT_PRICE",
+          "type": "DECIMAL",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "unit price",
+              "price per unit",
+              "selling price"
+            ],
+            "description": "Unit price for the lubricant product. Do not sum or use a simple average across products or units.",
+            "typeBasis": "from catalog dictionary type decimal(22,4)"
+          }
+        },
+        {
+          "name": "UNIT_PRICE_PER_MT",
+          "type": "DECIMAL",
+          "isCalculated": false,
+          "notNull": false,
+          "properties": {
+            "synonyms": [
+              "unit price per metric tonne",
+              "price per MT",
+              "realization per MT"
+            ],
+            "description": "Unit price per metric tonne for the lubricant transaction. Do not sum or use a simple average across products or source systems.",
+            "typeBasis": "from catalog dictionary type decimal(39,10)"
+          }
+        }
+      ]
+    }
+  ],
+  "relationships": [],
+  "views": [],
+  "cubes": [],
+  "dataSource": "mysql",
+  "layoutVersion": 3
+}

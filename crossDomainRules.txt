@@ -1,0 +1,57 @@
+The available sales models are:
+
+- `sem_retail_sales`
+- `sem_lpg_sales`
+- `sem_lubes_sales`
+- `sem_direct_sales`
+
+## Business-line selection
+
+- If the user clearly mentions Retail, LPG, Lubes or Direct Sales, use the corresponding model.
+- If the user does not specify a business line, ask whether the question is for Retail, LPG, Lubes, Direct Sales or all businesses.
+- If the previous question clearly established the business line, continue using that model.
+- Do not select a model merely because it contains a similarly named column.
+
+## Cross-business comparisons
+
+- Do not join the four sales models at transaction level.
+- Query and aggregate each model separately.
+- Combine aggregated results using `UNION ALL`.
+- Include a constant `BUSINESS_LINE` value in every result.
+- Apply the same metric and time period to every selected model.
+- Use sales value as the default cross-business comparison metric.
+- Sales value means `SUM(INVOICE_AMOUNT)`.
+- Compare invoice count, customer count and product count separately within each business model.
+
+## Physical measures
+
+- Do not add sales volume across businesses unless all values have been converted to one approved unit.
+- Do not add shipped quantity across businesses when `QUANTITY_UOM` differs.
+- Do not add net weight across businesses when `WEIGHT_UOM` differs.
+- When units differ, return separate totals by `BUSINESS_LINE` and the relevant UOM.
+- If the user requests one overall physical quantity without specifying a common unit, ask for clarification.
+
+## Time alignment
+
+- Apply the same date range, `FISCAL_YEAR` or `YEAR_MONTH` to every business model.
+- For latest-year comparisons, use the latest financial year available in every selected model.
+- If there is no common latest financial year, show each model’s coverage or ask the user which period to use.
+- Do not compare different periods without clearly stating the difference.
+
+## Ambiguity handling
+
+- “Sales” means `SUM(INVOICE_AMOUNT)`.
+- “Top” means ranking by sales value unless the user specifies volume, weight or quantity.
+- “Latest month” means the maximum available `YEAR_MONTH`.
+- “Latest financial year” means the maximum available `FISCAL_YEAR`.
+- For Lubes and Direct Sales, general state-wise sales uses `SALES_STATE_NAME`.
+- Customer-location questions use `CUSTOMER_STATE_NAME`.
+- If a question has more than one materially different valid interpretation, ask one concise clarification question instead of guessing.
+
+## Output rules
+
+- Include `BUSINESS_LINE` in all cross-business results.
+- State the metric and period used.
+- Include UOM fields with every volume, quantity or weight result.
+- Round monetary values, averages, percentages and ratios to two decimal places.
+- Do not expose internal transaction identifiers unless requested.

@@ -1,0 +1,595 @@
+name: sem_lubes_sales
+description: Lubricant Sales captures lubricant sales transaction and invoice-line
+  activity. It links products, customers, delivery and invoice references, sales classifications,
+  dates and calendar attributes, organizational and location dimensions, and sales-related
+  quantities, weights, volumes, prices, and invoice amounts.
+properties:
+  description: Lubricant Sales
+table_reference:
+  schema: GeneralPurposeDB
+  table: SEM_LUBES_SALES
+columns:
+- name: BUSINESS_LINE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Business Line
+    description: Business line classification for the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(21)
+- name: LUBES_SOURCE_SEGMENT
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Lubricant Source Segment
+    description: Source-segment classification for the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(27)
+- name: SALES_TRANSACTION_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales Transaction ID
+    description: Unique identifier for the lubricant sales transaction.
+    type_basis: from catalog dictionary type varchar(100)
+- name: SOURCE_SYSTEM_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Source System ID
+    description: Identifier of the originating source system for the sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(10)
+- name: INVOICE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Number
+    description: Unique reference number identifying the sales invoice associated
+      with the lubricant transaction line.
+    type_basis: from catalog dictionary type varchar(16)
+- name: INVOICE_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Line Number
+    description: Identifier for the line item within a sales invoice.
+    type_basis: from catalog dictionary type varchar(6)
+- name: INVOICE_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Type
+    description: Code identifying the type or category of invoice associated with
+      the sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DELIVERY_ORDER_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery Order Number
+    description: Delivery order reference number associated with the lubricant sales
+      transaction line.
+    type_basis: from catalog dictionary type varchar(18)
+- name: DELIVERY_ORDER_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery Order Line Number
+    description: Identifier for the specific line item within a delivery order.
+    type_basis: from catalog dictionary type varchar(11)
+- name: INVOICE_DATE
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Date
+    description: Date the lubricant sales transaction was invoiced.
+    type_basis: from catalog dictionary type date
+- name: CALENDAR_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Year
+    description: Calendar year associated with the lubricant sales transaction or
+      invoice date.
+    type_basis: from catalog dictionary type int(4)
+- name: CALENDAR_QUARTER
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Quarter
+    description: Calendar quarter associated with the invoice date, typically 1 through
+      4.
+    type_basis: from catalog dictionary type int(1)
+- name: CALENDAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Month
+    description: Numeric calendar month of the invoice date, typically ranging from
+      1 for January through 12 for December.
+    type_basis: from catalog dictionary type int(2)
+- name: MONTH_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Month Name
+    description: Name of the calendar month associated with the invoice date.
+    type_basis: from catalog dictionary type varchar(25)
+- name: YEAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Year and Month
+    description: Calendar year and month associated with the transaction invoice date,
+      represented as YYYYMM.
+    type_basis: from catalog dictionary type int(6)
+- name: WEEK_OF_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Week of Year
+    description: Calendar week number associated with the invoice date.
+    type_basis: from catalog dictionary type int(2)
+- name: FISCAL_YEAR
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Fiscal Year
+    description: Fiscal year associated with the lubricant sales transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: IS_HOLIDAY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday Indicator
+    description: Indicates whether the invoice date is a holiday, using a one-character
+      flag.
+    type_basis: from catalog dictionary type varchar(1)
+- name: HOLIDAY_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday Name
+    description: Name of the holiday associated with the invoice date, if applicable.
+    type_basis: from catalog dictionary type varchar(100)
+- name: PRODUCT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Code
+    description: Code identifying the lubricant product associated with the sales
+      transaction line.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Name
+    description: Name of the lubricant product associated with the sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_GROUP_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Group Code
+    description: Code identifying the lubricant product group.
+    type_basis: from catalog dictionary type varchar(9)
+- name: PRODUCT_GROUP_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Group Name
+    description: Name of the product group associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(60)
+- name: CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Code
+    description: Code identifying the customer associated with the lubricant sales
+      transaction line.
+    type_basis: from catalog dictionary type varchar(20)
+- name: CUSTOMER_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Name
+    description: Name of the customer associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(35)
+- name: CUSTOMER_SHORT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Short Customer Name
+    description: Abbreviated name of the customer associated with the lubricant sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: SOLD_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sold-To Customer Code
+    description: Code identifying the customer to whom the lubricant sale was sold.
+    type_basis: from catalog dictionary type varchar(10)
+- name: SHIP_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Ship-To Customer Code
+    description: Code identifying the customer location where the lubricant shipment
+      is delivered.
+    type_basis: from catalog dictionary type varchar(10)
+- name: CUSTOMER_GROUP
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Group
+    description: Customer group classification for the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(16)
+- name: CUSTOMER_GROUP_2_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Second-Level Customer Group Name
+    description: Name of the second-level customer grouping associated with the sales
+      transaction line.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_GROUP_5_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Level 5 customer group name
+    description: Name of the level 5 customer group associated with the sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_CITY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer city
+    description: City of the customer associated with the lubricant sales transaction.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SALES_AREA_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area identifier
+    description: Code identifying the sales area associated with the lubricant sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: SALES_AREA_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area
+    description: Name of the sales area associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(30)
+- name: REGIONAL_OFFICE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office identifier
+    description: Code identifying the regional office associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: REGIONAL_OFFICE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office
+    description: Name of the regional office associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(30)
+- name: ZONE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales zone identifier
+    description: Code identifying the sales zone associated with the transaction line.
+    type_basis: from catalog dictionary type varchar(3)
+- name: ZONE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales zone
+    description: Name of the sales zone associated with the transaction line.
+    type_basis: from catalog dictionary type longtext
+- name: SALES_STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Transaction state code
+    description: Two-character code identifying the state associated with the sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(2)
+- name: SALES_STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Transaction state
+    description: State name associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(25)
+- name: CUSTOMER_STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer state identifier
+    description: Two-character code identifying the customer's state.
+    type_basis: from catalog dictionary type varchar(2)
+- name: CUSTOMER_STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer state
+    description: Name of the state associated with the customer.
+    type_basis: from catalog dictionary type varchar(25)
+- name: DISTRICT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - District identifier
+    description: Code identifying the district associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DISTRICT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - District
+    description: Name of the district associated with the sales transaction line.
+    type_basis: from catalog dictionary type varchar(50)
+- name: SBU_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit identifier
+    description: Code identifying the strategic business unit associated with the
+      lubricant sales transaction line.
+    type_basis: from catalog dictionary type varchar(4)
+- name: SBU_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit
+    description: Name of the strategic business unit associated with the lubricant
+      sales transaction line.
+    type_basis: from catalog dictionary type varchar(30)
+- name: DISTRIBUTION_CHANNEL_NM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Distribution channel
+    description: Name of the distribution channel associated with the lubricant sales
+      transaction line.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_DIVISION_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales division
+    description: Name of the sales division associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(21)
+- name: PLANT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant identifier
+    description: Code identifying the plant associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(30)
+- name: PLANT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant
+    description: Name of the plant associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(40)
+- name: MRN_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms: []
+    description: Code identifying the MRN associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(21)
+- name: MRN_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms: []
+    description: Name associated with the MRN attribute for the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SHIPPED_QUANTITY
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Quantity shipped
+    description: Quantity of lubricant product shipped for the sales transaction line,
+      expressed in the associated quantity unit of measure.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: QUANTITY_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Quantity unit
+    description: Unit of measure for the shipped quantity.
+    type_basis: from catalog dictionary type varchar(3)
+- name: NET_WEIGHT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product net weight
+    description: Net weight of the lubricant quantity on the sales transaction line,
+      expressed in the associated weight unit of measure.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: WEIGHT_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Weight unit
+    description: Unit of measure for the shipped weight or net weight.
+    type_basis: from catalog dictionary type varchar(3)
+- name: SALES_VOLUME
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales volume
+    description: Sales volume for the lubricant sales transaction line.
+    type_basis: from catalog dictionary type decimal(37,6)
+- name: VOLUME_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Volume unit
+    description: Unit of measure for the reported sales volume.
+    type_basis: from catalog dictionary type varchar(3)
+- name: INVOICE_AMOUNT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice value
+    description: Invoice amount for the sales transaction line, recorded as a decimal
+      value with four decimal places.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Selling price per unit
+    description: Unit selling price for the lubricant sales transaction line.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE_PER_MT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - unit price per metric ton
+    description: Unit price for the lubricant sales transaction line expressed per
+      metric ton.
+    type_basis: from catalog dictionary type decimal(39,10)

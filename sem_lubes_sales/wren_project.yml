@@ -1,0 +1,5 @@
+schema_version: 5
+name: hpcl_sem_lubes_sales
+catalog: wren
+schema: GeneralPurposeDB
+data_source: mysql

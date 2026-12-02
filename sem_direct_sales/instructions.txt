@@ -1,0 +1,110 @@
+Use `sem_direct_sales` for questions about:
+
+- Direct Sales
+- Industrial sales
+- Commercial sales
+- Industrial customer
+- Commercial customer
+- HQO
+- Non-HQO
+- Direct customer group
+- Industry classification
+- Industry-wise sales
+- Institutional customer
+
+## Business terminology
+
+- Direct Sales means sales to industrial, commercial or institutional customers represented in `sem_direct_sales`.
+- Customer means `CUSTOMER_CODE` and `CUSTOMER_NAME`.
+- HQO and Non-HQO classification means `CUSTOMER_TYPE`.
+- Direct customer segment means `DIRECT_CUSTOMER_GROUP`.
+- Industry means `INDUSTRY_CLASSIFICATION_DESCRIPTION`.
+- Industry code means `INDUSTRY_CLASSIFICATION_CODE`.
+- Industry section means `INDUSTRY_SECTION`.
+- Industry division means `INDUSTRY_DIVISION`.
+- Product means `PRODUCT_CODE` and `PRODUCT_NAME`.
+- Product group means `PRODUCT_GROUP_NAME`.
+- Plant means `PLANT_NAME`.
+
+## Customer-classification rules
+
+- Use `CUSTOMER_TYPE` for HQO versus Non-HQO analysis.
+- Use `DIRECT_CUSTOMER_GROUP` for Direct Sales customer-group analysis.
+- Do not infer HQO or Non-HQO from customer names.
+- Do not use `CUSTOMER_GROUP_2_NAME` or `CUSTOMER_GROUP_5_NAME` as a replacement for `DIRECT_CUSTOMER_GROUP`.
+- The source view defaults unmapped `CUSTOMER_TYPE` records to Non-HQO.
+- The source view defaults unmapped Direct customer groups to OTHERS.
+- Therefore, Non-HQO and OTHERS may contain both genuinely classified and unmapped customers.
+- When reporting Non-HQO or OTHERS results, state that the category may include unmapped customers.
+- Do not present Non-HQO or OTHERS as fully validated classifications unless source mapping completeness has been confirmed.
+
+## Industry rules
+
+- Use `INDUSTRY_CLASSIFICATION_DESCRIPTION` for general industry-wise analysis.
+- Use `INDUSTRY_SECTION` for high-level sector grouping.
+- Use `INDUSTRY_DIVISION` for industry-division analysis.
+- `INDUSTRY_DIVISION` is different from `SALES_DIVISION_NAME`.
+- Do not use `SALES_DIVISION_NAME` when the user asks for customer industry.
+- If a customer has no industry classification, retain it as Unclassified rather than silently excluding it.
+
+## Geography rules
+
+- State-wise sales means `SALES_STATE_NAME`.
+- Customer-state or customer-location questions mean `CUSTOMER_STATE_NAME`.
+- Do not use `CUSTOMER_STATE_NAME` as the default for general state-wise sales.
+- Zone means `ZONE_NAME`.
+- Region or RO means `REGIONAL_OFFICE_NAME`.
+- Sales area means `SALES_AREA_NAME`.
+- District means `DISTRICT_NAME`.
+- Plant means `PLANT_NAME`.
+
+## Metric rules
+
+- Sales, Direct Sales, industrial sales, commercial sales, sales value, revenue, turnover and invoice value mean `SUM(INVOICE_AMOUNT)`.
+- Sales volume means `SUM(SALES_VOLUME)`.
+- Always return or group by `VOLUME_UOM`.
+- Never combine different `VOLUME_UOM` values.
+- Shipped quantity means `SUM(SHIPPED_QUANTITY)`.
+- Always return or group by `QUANTITY_UOM`.
+- Net weight means `SUM(NET_WEIGHT)`.
+- Always return or group by `WEIGHT_UOM`.
+- Invoice count means `COUNT(DISTINCT INVOICE_NUMBER)`.
+- Customer count means `COUNT(DISTINCT CUSTOMER_CODE)`.
+- Product count means `COUNT(DISTINCT PRODUCT_CODE)`.
+- Transaction count means `COUNT(*)`.
+
+## Price and realization rules
+
+- Direct Sales product groups may use different pricing bases.
+- Never sum `UNIT_PRICE`.
+- Never sum `UNIT_PRICE_PER_MT`.
+- Never use a simple average of `UNIT_PRICE` or `UNIT_PRICE_PER_MT` across products, units or sources.
+- Weight-based realization means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(NET_WEIGHT), 0)`.
+- Calculate weight-based realization only within one `WEIGHT_UOM`.
+- Volume-based realization means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(SALES_VOLUME), 0)`.
+- Calculate volume-based realization only within one `VOLUME_UOM`.
+- When the user asks for average price without specifying the basis, ask whether the calculation should be value per weight unit or value per volume unit.
+
+## Date rules
+
+- Use `INVOICE_DATE` as the default transaction date.
+- Financial year or FY means `FISCAL_YEAR`.
+- Group and sort monthly analysis by `YEAR_MONTH`.
+- For “latest financial year,” use the maximum available `FISCAL_YEAR` in `sem_direct_sales`.
+- For “latest month,” use the maximum available `YEAR_MONTH` in the Direct Sales model.
+
+## Ranking rules
+
+- “Top Direct Sales customers” means ranking customers by sales value unless another metric is specified.
+- “Top industries” means ranking `INDUSTRY_CLASSIFICATION_DESCRIPTION` by sales value unless weight or volume is requested.
+- “Top customer groups” means ranking `DIRECT_CUSTOMER_GROUP` by sales value.
+- “Best-performing zone” means the zone with the highest sales value unless the user specifies another metric.
+- Apply `LIMIT 10` when the user requests top results without specifying a number.
+
+## Output rules
+
+- Round monetary values, averages, ratios and percentages to two decimal places.
+- Include the relevant unit with every quantity, volume or weight result.
+- Use clear aliases such as `DIRECT_SALES_VALUE`, `SALES_VOLUME`, `NET_WEIGHT`, `CUSTOMER_COUNT` and `INVOICE_COUNT`.
+- Apply `LIMIT 100` to detailed listings unless the user specifies another limit.
+- Do not expose internal identifiers unless specifically requested.

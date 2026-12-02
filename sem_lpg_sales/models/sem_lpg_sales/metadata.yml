@@ -1,0 +1,587 @@
+name: sem_lpg_sales
+description: LPG Sales Transactions is a view of LPG sales transaction and invoice-line
+  records. It includes product, customer, delivery, invoice references, transaction
+  dates, calendar attributes, organizational and location classifications, quantities,
+  weights, volumes, prices, and invoice amounts.
+properties:
+  description: LPG Sales Transactions
+table_reference:
+  schema: GeneralPurposeDB
+  table: SEM_LPG_SALES
+columns:
+- name: BUSINESS_LINE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Business Line
+    description: Business line classification associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_TRANSACTION_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales Transaction Identifier
+    description: Unique identifier for an LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(100)
+- name: SOURCE_SYSTEM_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Source System Identifier
+    description: Identifier of the source system from which the LPG sales transaction
+      record originated.
+    type_basis: from catalog dictionary type varchar(10)
+- name: INVOICE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Identifier
+    description: Unique identifier assigned to an LPG sales invoice.
+    type_basis: from catalog dictionary type varchar(16)
+- name: INVOICE_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Line Item Number
+    description: Identifier for a specific line item within an invoice, stored as
+      a variable-length text value of up to 6 characters.
+    type_basis: from catalog dictionary type varchar(6)
+- name: INVOICE_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Category
+    description: Code identifying the type of invoice associated with the LPG sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DELIVERY_ORDER_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery Order Identifier
+    description: Delivery order number associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(18)
+- name: DELIVERY_ORDER_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery Order Line Item Number
+    description: Identifier for the line item within a delivery order.
+    type_basis: from catalog dictionary type varchar(11)
+- name: INVOICE_DATE
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Issue Date
+    description: Date when the LPG sales invoice was issued.
+    type_basis: from catalog dictionary type date
+- name: CALENDAR_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Year
+    description: Calendar year of the LPG sales transaction or invoice date.
+    type_basis: from catalog dictionary type int(4)
+- name: CALENDAR_QUARTER
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Quarter
+    description: Calendar quarter in which the LPG sales transaction occurred, represented
+      as an integer from 1 to 4.
+    type_basis: from catalog dictionary type int(1)
+- name: CALENDAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Month
+    description: Numeric calendar month of the LPG sales transaction, typically represented
+      as 1 through 12.
+    type_basis: from catalog dictionary type int(2)
+- name: MONTH_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Month
+    description: Calendar month name associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(25)
+- name: YEAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Year-Month
+    description: Year and month of the LPG sales transaction in YYYYMM format.
+    type_basis: from catalog dictionary type int(6)
+- name: WEEK_OF_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Week
+    description: Calendar week number associated with the LPG sales transaction date.
+    type_basis: from catalog dictionary type int(2)
+- name: FISCAL_YEAR
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Fiscal Year
+    description: Fiscal year associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: IS_HOLIDAY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday Indicator
+    description: Indicates whether the LPG sales transaction date falls on a holiday.
+    type_basis: from catalog dictionary type varchar(1)
+- name: HOLIDAY_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday
+    description: Name of the holiday associated with the LPG sales transaction date,
+      when applicable.
+    type_basis: from catalog dictionary type varchar(100)
+- name: PRODUCT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Identifier
+    description: Code identifying the LPG product associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product
+    description: Name of the LPG product sold in the transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_GROUP_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Group Identifier
+    description: Code identifying the product group associated with the LPG sale.
+    type_basis: from catalog dictionary type varchar(9)
+- name: PRODUCT_GROUP_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Group
+    description: Name of the product group associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(60)
+- name: CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Identifier
+    description: Code identifying the customer associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(20)
+- name: CUSTOMER_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer
+    description: Name of the customer associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(35)
+- name: CUSTOMER_SHORT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Abbreviated Name
+    description: Short name of the customer associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: SOLD_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sold-To Customer Identifier
+    description: Identifier code for the customer to whom the LPG product was sold.
+    type_basis: from catalog dictionary type varchar(10)
+- name: SHIP_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Ship-To Customer Identifier
+    description: Code identifying the customer location to which the LPG sale was
+      shipped.
+    type_basis: from catalog dictionary type varchar(10)
+- name: CUSTOMER_SEGMENT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Segment Identifier
+    description: Code identifying the customer segment associated with the LPG sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(16)
+- name: LPG_CUSTOMER_GROUP
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - LPG Customer Group
+    description: Customer group classification associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: CUSTOMER_GROUP_2_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Second-Level Customer Group
+    description: Name of the second-level customer group associated with the LPG sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_GROUP_5_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Fifth-level customer group name
+    - Customer group level 5
+    description: Name of the fifth-level customer group classification associated
+      with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: LPG_MARKET_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - LPG market type
+    description: Market type classification for the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: LPG_MARKET_CLASS
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - LPG market classification
+    description: Market classification for the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_CITY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer city
+    description: City where the customer associated with the LPG sales transaction
+      is located.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SALES_AREA_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area code
+    description: Code identifying the sales area associated with an LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: SALES_AREA_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area name
+    description: Name of the sales area associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: REGIONAL_OFFICE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office code
+    description: Code identifying the regional office associated with the LPG sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: REGIONAL_OFFICE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office name
+    description: Name of the regional office associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: ZONE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Zone code
+    description: Code identifying the sales or distribution zone associated with the
+      LPG transaction.
+    type_basis: from catalog dictionary type varchar(3)
+- name: ZONE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Zone name
+    description: Name of the sales or distribution zone associated with the LPG transaction.
+    type_basis: from catalog dictionary type longtext
+- name: STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - State code
+    description: Two-character code identifying the state associated with the LPG
+      sales record.
+    type_basis: from catalog dictionary type varchar(2)
+- name: STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - State name
+    description: Name of the state associated with the LPG sales transaction, customer,
+      or distribution location.
+    type_basis: from catalog dictionary type varchar(25)
+- name: DISTRICT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales district code
+    description: Code identifying the sales district associated with the LPG transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DISTRICT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales district name
+    description: Name of the sales district associated with the LPG transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: SBU_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit code
+    description: Code identifying the strategic business unit associated with the
+      LPG sales transaction.
+    type_basis: from catalog dictionary type longtext
+- name: SBU_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit name
+    description: Name of the strategic business unit associated with the LPG sales
+      transaction.
+    type_basis: from catalog dictionary type longtext
+- name: DISTRIBUTION_CHANNEL_NM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Distribution channel name
+    description: Name of the distribution channel through which the LPG sale was made.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_DIVISION_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales division name
+    description: Name of the sales division associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: PLANT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant code
+    - Distribution facility code
+    description: Code identifying the plant or distribution facility associated with
+      the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: PLANT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant name
+    - Distribution facility name
+    description: Name of the plant or distribution facility associated with the LPG
+      sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: MRN_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Material reference number code
+    description: Material reference number code associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: MRN_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - MRN reference name
+    description: Name associated with the MRN reference in the LPG sales record; the
+      exact meaning of MRN is not specified.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SHIPPED_QUANTITY
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Shipped quantity
+    description: Quantity of LPG shipped for the sales transaction; the unit of measure
+      is not specified.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: QUANTITY_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Quantity unit of measure
+    description: Unit of measure for the shipped sales quantity.
+    type_basis: from catalog dictionary type varchar(3)
+- name: NET_WEIGHT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Net weight
+    description: Net weight of LPG sold in the transaction, expressed as a decimal
+      quantity.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: WEIGHT_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Weight unit of measure
+    description: Unit of measure for the recorded product weight.
+    type_basis: from catalog dictionary type varchar(3)
+- name: SALES_VOLUME
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales volume
+    description: Sales volume of LPG recorded for the transaction, expressed as a
+      decimal quantity.
+    type_basis: from catalog dictionary type decimal(37,6)
+- name: VOLUME_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Volume unit of measure
+    description: Unit of measure for the recorded LPG sales volume.
+    type_basis: from catalog dictionary type varchar(3)
+- name: INVOICE_AMOUNT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice amount
+    description: Invoice amount for the LPG sales transaction.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Unit price
+    description: Unit price charged for the LPG product in the sales transaction,
+      expressed in the transaction currency per sales unit.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE_PER_MT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Unit selling price per metric ton
+    description: Unit selling price for LPG per metric ton.
+    type_basis: from catalog dictionary type decimal(39,10)

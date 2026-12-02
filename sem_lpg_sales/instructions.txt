@@ -1,0 +1,87 @@
+Use `sem_lpg_sales` for questions about:
+
+- LPG
+- Liquefied Petroleum Gas
+- LPG Distributor
+- Distributor sales
+- Bulk LPG
+- LPG customer group
+- LPG market type
+- LPG market class
+- LPG customer
+- LPG plant
+- LPG sales area
+
+## Business terminology
+
+- LPG means Liquefied Petroleum Gas.
+- Distributor means the Distributor segment in `LPG_CUSTOMER_GROUP`.
+- Bulk means the Bulk segment in `LPG_CUSTOMER_GROUP`.
+- Other LPG customers means the Others segment in `LPG_CUSTOMER_GROUP`.
+- LPG customer segment means `LPG_CUSTOMER_GROUP`.
+- LPG market type means `LPG_MARKET_TYPE`.
+- LPG market class means `LPG_MARKET_CLASS`.
+- Customer means `CUSTOMER_CODE` and `CUSTOMER_NAME`.
+- Product means `PRODUCT_CODE` and `PRODUCT_NAME`.
+- Product group means `PRODUCT_GROUP_NAME`.
+- Zone means `ZONE_NAME`.
+- Region or RO means `REGIONAL_OFFICE_NAME`.
+- Sales area means `SALES_AREA_NAME`.
+- State means `STATE_NAME`.
+- District means `DISTRICT_NAME`.
+- Plant means `PLANT_NAME`.
+
+## Metric rules
+
+- Sales, LPG sales, sales value, revenue, turnover, invoice value and sales amount mean `SUM(INVOICE_AMOUNT)`.
+- LPG sales volume means `SUM(SALES_VOLUME)`.
+- Always return or group by `VOLUME_UOM` when calculating LPG volume.
+- Never combine different `VOLUME_UOM` values in one total.
+- Shipped quantity means `SUM(SHIPPED_QUANTITY)`.
+- Always return or group by `QUANTITY_UOM` when calculating shipped quantity.
+- Net weight means `SUM(NET_WEIGHT)`.
+- Always return or group by `WEIGHT_UOM` when calculating net weight.
+- Invoice count means `COUNT(DISTINCT INVOICE_NUMBER)`.
+- LPG customer count means `COUNT(DISTINCT CUSTOMER_CODE)`.
+- Product count means `COUNT(DISTINCT PRODUCT_CODE)`.
+- Transaction count means `COUNT(*)`.
+
+## LPG segmentation rules
+
+- For Distributor versus Bulk comparisons, group by `LPG_CUSTOMER_GROUP`.
+- Do not derive Distributor or Bulk from customer names.
+- Use the governed values available in `LPG_CUSTOMER_GROUP`.
+- Use `LPG_MARKET_TYPE` only for market-type questions.
+- Use `LPG_MARKET_CLASS` only for market-class questions.
+- Do not treat LPG market type, market class and customer group as the same concept.
+
+## Price rules
+
+- Never sum `UNIT_PRICE`.
+- Never sum `UNIT_PRICE_PER_MT`.
+- Do not use a simple average of `UNIT_PRICE` or `UNIT_PRICE_PER_MT`.
+- Average realization by volume means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(SALES_VOLUME), 0)`.
+- Calculate average realization only within one `VOLUME_UOM`.
+
+## Date rules
+
+- Use `INVOICE_DATE` as the default transaction date.
+- Financial year or FY means `FISCAL_YEAR`.
+- Month-wise analysis should group and sort by `YEAR_MONTH`.
+- For “latest financial year,” use the maximum available `FISCAL_YEAR` in `sem_lpg_sales`.
+- For “latest month,” use the maximum available `YEAR_MONTH` in the LPG model unless the user explicitly requests the current calendar month.
+
+## Ranking rules
+
+- “Top LPG customers” means ranking customers by sales value unless another metric is specified.
+- “Top LPG products” means ranking products by sales value unless volume or weight is requested.
+- “Best LPG zone” means the zone with the highest sales value unless the user specifies volume, growth or another measure.
+- Apply `LIMIT 10` when the user requests top results without specifying a number.
+
+## Output rules
+
+- Round monetary values, averages, ratios and percentages to two decimal places.
+- Include the relevant unit with every LPG volume, quantity or weight result.
+- Use clear aliases such as `LPG_SALES_VALUE`, `LPG_SALES_VOLUME`, `LPG_CUSTOMER_COUNT` and `INVOICE_COUNT`.
+- Apply `LIMIT 100` to detailed listings unless the user specifies another limit.
+- Do not expose internal identifiers unless specifically requested.

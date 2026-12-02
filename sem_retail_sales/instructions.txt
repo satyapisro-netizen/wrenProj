@@ -1,0 +1,78 @@
+Use `sem_retail_sales` for questions about:
+
+- Retail Sales
+- Petrol
+- Motor Spirit
+- MS
+- Diesel
+- High Speed Diesel
+- HSD
+- PoWer
+- Turbojet
+- Retail outlet
+- Dealer
+- Retail regional office
+- Retail sales area
+
+## Business terminology
+
+- Petrol means MS or Motor Spirit.
+- Diesel means HSD or High Speed Diesel.
+- Dealer and retail outlet normally mean `CUSTOMER_CODE` and `CUSTOMER_NAME`.
+- Product means `PRODUCT_CODE` and `PRODUCT_NAME`.
+- Product group means `PRODUCT_GROUP_NAME`.
+- Fuel type or product category means `PRODUCT_CATEGORY`.
+- Zone means `ZONE_NAME`.
+- Region or RO means `REGIONAL_OFFICE_NAME`.
+- Sales area means `SALES_AREA_NAME`.
+- State means `STATE_NAME`.
+- District means `DISTRICT_NAME`.
+- Plant means `PLANT_NAME`.
+- MRN means `MRN_NAME`.
+
+## Metric rules
+
+- Sales, Retail sales, sales value, revenue, turnover, invoice value and sales amount mean `SUM(INVOICE_AMOUNT)`.
+- Sales volume means `SUM(SALES_VOLUME)`.
+- Always return or group by `VOLUME_UOM` when calculating sales volume.
+- Never combine different `VOLUME_UOM` values in one total.
+- Shipped quantity means `SUM(SHIPPED_QUANTITY)`.
+- Always return or group by `QUANTITY_UOM` when calculating shipped quantity.
+- Net weight means `SUM(NET_WEIGHT)`.
+- Always return or group by `WEIGHT_UOM` when calculating net weight.
+- Invoice count means `COUNT(DISTINCT INVOICE_NUMBER)`.
+- Customer count, dealer count and outlet count mean `COUNT(DISTINCT CUSTOMER_CODE)`.
+- Product count means `COUNT(DISTINCT PRODUCT_CODE)`.
+- Transaction count means `COUNT(*)`.
+
+## Price rules
+
+- Never sum `UNIT_PRICE`.
+- Never sum `UNIT_PRICE_PER_MT`.
+- Do not use a simple average of `UNIT_PRICE` or `UNIT_PRICE_PER_MT`.
+- Average realization by volume means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(SALES_VOLUME), 0)`.
+- Calculate average realization only within one `VOLUME_UOM`.
+
+## Date rules
+
+- Use `INVOICE_DATE` as the default date.
+- Financial year or FY means `FISCAL_YEAR`.
+- Month-wise analysis should group and sort by `YEAR_MONTH`.
+- Use `MONTH_NAME` only as a display field because month names alone do not sort chronologically.
+- For “latest financial year,” use the maximum available `FISCAL_YEAR` in `sem_retail_sales`.
+- For “latest month,” use the maximum available `YEAR_MONTH`, not the current system month, unless the user explicitly requests the current calendar month.
+
+## Ranking rules
+
+- “Top products” means ranking by sales value unless the user requests volume, quantity or weight.
+- “Top customers,” “top dealers” or “top outlets” means ranking by `SUM(INVOICE_AMOUNT)` unless another metric is specified.
+- “Best-performing zone” means the zone with the highest sales value unless the user specifies volume, growth or another measure.
+- Apply `LIMIT 10` when the user asks for top results without specifying a number.
+
+## Output rules
+
+- Round monetary values, averages, ratios and percentages to two decimal places.
+- Include the relevant UOM with every volume, quantity or weight result.
+- Use clear business aliases such as `SALES_VALUE`, `SALES_VOLUME`, `INVOICE_COUNT` and `CUSTOMER_COUNT`.
+- Apply `LIMIT 100` to detailed transaction listings unless the user specifies another limit.
+- Do not expose internal identifiers such as `SALES_TRANSACTION_ID` or `SOURCE_SYSTEM_ID` unless specifically requested.

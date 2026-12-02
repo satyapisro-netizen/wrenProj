@@ -1,0 +1,103 @@
+Use `sem_lubes_sales` for questions about:
+
+- Lubes
+- Lubricants
+- Lubricating oil
+- Lube oil
+- Grease
+- Lubes SBU
+- Retail-channel Lubes
+- Lubricant product
+- Lubricant weight
+- Lubricant volume
+- Lubes customer
+
+## Business terminology
+
+- Lubes means lubricants.
+- Lube oil means lubricant oil.
+- Grease is a Lubes product category.
+- Dedicated Lubes means the dedicated Lubes SBU segment in `LUBES_SOURCE_SEGMENT`.
+- Retail Lubes or Retail-channel Lubes means lubricant transactions sold through the Retail channel.
+- Product means `PRODUCT_CODE` and `PRODUCT_NAME`.
+- Product group or Lubes category means `PRODUCT_GROUP_NAME`.
+- Customer means `CUSTOMER_CODE` and `CUSTOMER_NAME`.
+- Zone means `ZONE_NAME`.
+- Region or RO means `REGIONAL_OFFICE_NAME`.
+- Sales area means `SALES_AREA_NAME`.
+- Plant means `PLANT_NAME`.
+
+## Source-segment rules
+
+- Use `LUBES_SOURCE_SEGMENT` to distinguish dedicated Lubes SBU sales from Retail-channel lubricant sales.
+- Do not derive the source segment from `SBU_NAME`, product name or customer name when `LUBES_SOURCE_SEGMENT` is available.
+- When comparing dedicated Lubes and Retail-channel Lubes, group by `LUBES_SOURCE_SEGMENT`.
+- Treat legacy source segments separately unless the user explicitly requests consolidation.
+- When consolidating current and legacy segments, clearly identify the mapping used in the response.
+
+## Geography rules
+
+- State-wise sales means `SALES_STATE_NAME`.
+- Customer-state or customer-location questions mean `CUSTOMER_STATE_NAME`.
+- Never use `CUSTOMER_STATE_NAME` as the default state for general state-wise sales.
+- District means `DISTRICT_NAME`.
+- Zone means `ZONE_NAME`.
+- Region or RO means `REGIONAL_OFFICE_NAME`.
+- Sales area means `SALES_AREA_NAME`.
+
+## Metric rules
+
+- Sales, Lubes sales, lubricant sales, sales value, revenue, turnover and invoice value mean `SUM(INVOICE_AMOUNT)`.
+- For weight or tonnage questions, use `SUM(NET_WEIGHT)` and include `WEIGHT_UOM`.
+- Net weight is the preferred Lubes physical measure when the user asks for weight or tonnage.
+- Never combine different `WEIGHT_UOM` values.
+- Sales volume means `SUM(SALES_VOLUME)`.
+- Always return or group by `VOLUME_UOM` for volume questions.
+- Never combine different `VOLUME_UOM` values.
+- Shipped quantity means `SUM(SHIPPED_QUANTITY)`.
+- Always return or group by `QUANTITY_UOM`.
+- Invoice count means `COUNT(DISTINCT INVOICE_NUMBER)`.
+- Customer count means `COUNT(DISTINCT CUSTOMER_CODE)`.
+- Product count means `COUNT(DISTINCT PRODUCT_CODE)`.
+- Transaction count means `COUNT(*)`.
+
+## Tonnage rules
+
+- Do not label `NET_WEIGHT` as MT unless `WEIGHT_UOM` confirms metric tonnes.
+- If `WEIGHT_UOM` is KG and the user specifically asks for MT, calculate `SUM(NET_WEIGHT) / 1000`.
+- Label the converted result as `NET_WEIGHT_MT`.
+- If multiple weight units are present and a safe conversion is not defined, return separate totals by `WEIGHT_UOM`.
+
+## Price and realization rules
+
+- Never sum `UNIT_PRICE`.
+- Never sum `UNIT_PRICE_PER_MT`.
+- Do not use a simple average of `UNIT_PRICE` or `UNIT_PRICE_PER_MT`.
+- Weight-based average realization means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(NET_WEIGHT), 0)`.
+- Calculate weight-based realization only within one `WEIGHT_UOM`.
+- Volume-based average realization means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(SALES_VOLUME), 0)`.
+- Calculate volume-based realization only within one `VOLUME_UOM`.
+- Prefer weight-based realization for Lubes unless the user explicitly asks for volume-based realization.
+
+## Date rules
+
+- Use `INVOICE_DATE` as the default transaction date.
+- Financial year or FY means `FISCAL_YEAR`.
+- Group and sort monthly analysis by `YEAR_MONTH`.
+- For “latest financial year,” use the maximum available `FISCAL_YEAR` in `sem_lubes_sales`.
+- For “latest month,” use the maximum available `YEAR_MONTH` in the Lubes model.
+
+## Ranking rules
+
+- “Top Lubes customers” means ranking customers by sales value unless another metric is specified.
+- “Top lubricant products” means ranking products by sales value unless weight or volume is specified.
+- “Best-performing Lubes zone” means the zone with the highest sales value unless another measure is specified.
+- Apply `LIMIT 10` when the user requests top results without specifying a number.
+
+## Output rules
+
+- Round monetary figures, averages, ratios and percentages to two decimal places.
+- Always return `WEIGHT_UOM`, `VOLUME_UOM` or `QUANTITY_UOM` with physical measures.
+- Use aliases such as `LUBES_SALES_VALUE`, `NET_WEIGHT`, `NET_WEIGHT_MT`, `SALES_VOLUME` and `CUSTOMER_COUNT`.
+- Apply `LIMIT 100` to detailed listings unless the user specifies another limit.
+- Do not expose internal identifiers unless specifically requested.

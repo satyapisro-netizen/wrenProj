@@ -1,0 +1,132 @@
+{
+  "view_name": "SEM_LPG_SALES",
+  "description": "Twenty natural-language LPG Sales questions with ready-to-run MySQL queries, ordered from simple to complex.",
+  "assumptions": [
+    "YEAR_MONTH is stored in a chronologically sortable format such as YYYYMM or YYYY-MM.",
+    "INVOICE_AMOUNT represents net sales; returns or credit notes may appear as negative values.",
+    "SALES_TRANSACTION_ID may occur on multiple invoice lines, so transaction counts use COUNT(DISTINCT SALES_TRANSACTION_ID).",
+    "The previous fiscal year is identified as the second-highest available FISCAL_YEAR value."
+  ],
+  "queries": [
+    {
+      "id": 1,
+      "complexity": "simple",
+      "input_text": "What is the total LPG sales value?",
+      "sql": "SELECT\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS TOTAL_SALES_VALUE\nFROM SEM_LPG_SALES;"
+    },
+    {
+      "id": 2,
+      "complexity": "simple",
+      "input_text": "What is the total LPG quantity shipped?",
+      "sql": "SELECT\n    ROUND(SUM(SHIPPED_QUANTITY), 2) AS TOTAL_SHIPPED_QUANTITY\nFROM SEM_LPG_SALES;"
+    },
+    {
+      "id": 3,
+      "complexity": "simple",
+      "input_text": "What is the total LPG sales volume?",
+      "sql": "SELECT\n    ROUND(SUM(SALES_VOLUME), 2) AS TOTAL_SALES_VOLUME\nFROM SEM_LPG_SALES;"
+    },
+    {
+      "id": 4,
+      "complexity": "simple",
+      "input_text": "How many LPG sales transactions are available?",
+      "sql": "SELECT\n    COUNT(DISTINCT SALES_TRANSACTION_ID) AS TOTAL_SALES_TRANSACTIONS\nFROM SEM_LPG_SALES;"
+    },
+    {
+      "id": 5,
+      "complexity": "simple",
+      "input_text": "What is the LPG sales value by fiscal year?",
+      "sql": "SELECT\n    FISCAL_YEAR,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY FISCAL_YEAR\nORDER BY FISCAL_YEAR;"
+    },
+    {
+      "id": 6,
+      "complexity": "intermediate",
+      "input_text": "What is the monthly LPG sales value for the latest fiscal year?",
+      "sql": "SELECT\n    `YEAR_MONTH`,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nWHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\nGROUP BY `YEAR_MONTH`\nORDER BY `YEAR_MONTH`;"
+    },
+    {
+      "id": 7,
+      "complexity": "intermediate",
+      "input_text": "What is the quarterly LPG sales value for the latest fiscal year?",
+      "sql": "SELECT\n    CALENDAR_QUARTER,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nWHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\nGROUP BY CALENDAR_QUARTER\nORDER BY CALENDAR_QUARTER;"
+    },
+    {
+      "id": 8,
+      "complexity": "intermediate",
+      "input_text": "What is the LPG sales value by product group?",
+      "sql": "SELECT\n    PRODUCT_GROUP_CODE,\n    PRODUCT_GROUP_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY PRODUCT_GROUP_CODE, PRODUCT_GROUP_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 9,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 LPG products by sales value?",
+      "sql": "SELECT\n    PRODUCT_CODE,\n    PRODUCT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY PRODUCT_CODE, PRODUCT_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 10,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 LPG customers by sales value?",
+      "sql": "SELECT\n    CUSTOMER_CODE,\n    CUSTOMER_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY CUSTOMER_CODE, CUSTOMER_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 11,
+      "complexity": "intermediate",
+      "input_text": "What is the LPG sales value by zone?",
+      "sql": "SELECT\n    ZONE_CODE,\n    ZONE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY ZONE_CODE, ZONE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 12,
+      "complexity": "intermediate",
+      "input_text": "What is the LPG sales value by regional office?",
+      "sql": "SELECT\n    REGIONAL_OFFICE_CODE,\n    REGIONAL_OFFICE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY REGIONAL_OFFICE_CODE, REGIONAL_OFFICE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 13,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 districts for LPG sales?",
+      "sql": "SELECT\n    DISTRICT_CODE,\n    DISTRICT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY DISTRICT_CODE, DISTRICT_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 14,
+      "complexity": "intermediate",
+      "input_text": "What is the LPG sales value by plant?",
+      "sql": "SELECT\n    PLANT_CODE,\n    PLANT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY PLANT_CODE, PLANT_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 15,
+      "complexity": "advanced",
+      "input_text": "What is the average LPG sales value per transaction by zone?",
+      "sql": "SELECT\n    ZONE_NAME,\n    COUNT(*) AS TRANSACTION_COUNT,\n    ROUND(AVG(TRANSACTION_VALUE), 2) AS AVERAGE_TRANSACTION_VALUE\nFROM (\n    SELECT ZONE_NAME, SALES_TRANSACTION_ID, SUM(INVOICE_AMOUNT) AS TRANSACTION_VALUE\n    FROM SEM_LPG_SALES\n    GROUP BY ZONE_NAME, SALES_TRANSACTION_ID\n) AS TRANSACTION_SUMMARY\nGROUP BY ZONE_NAME\nORDER BY AVERAGE_TRANSACTION_VALUE DESC;"
+    },
+    {
+      "id": 16,
+      "complexity": "advanced",
+      "input_text": "What percentage of total LPG sales comes from each zone?",
+      "sql": "SELECT\n    ZONE_CODE,\n    ZONE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE,\n    ROUND(100 * SUM(INVOICE_AMOUNT) / NULLIF((SELECT SUM(INVOICE_AMOUNT) FROM SEM_LPG_SALES), 0), 2) AS SALES_CONTRIBUTION_PERCENT\nFROM SEM_LPG_SALES\nGROUP BY ZONE_CODE, ZONE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 17,
+      "complexity": "advanced",
+      "input_text": "Which LPG products recorded sales in the latest fiscal year but not in the previous fiscal year?",
+      "sql": "SELECT DISTINCT\n    C.PRODUCT_CODE,\n    C.PRODUCT_NAME\nFROM SEM_LPG_SALES AS C\nWHERE C.FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\n  AND NOT EXISTS (\n      SELECT 1\n      FROM SEM_LPG_SALES AS P\n      WHERE P.PRODUCT_CODE = C.PRODUCT_CODE\n        AND P.FISCAL_YEAR = (\n            SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES\n            WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\n        )\n  )\nORDER BY C.PRODUCT_NAME;"
+    },
+    {
+      "id": 18,
+      "complexity": "advanced",
+      "input_text": "How does the latest fiscal year's zone-wise LPG sales compare with the previous fiscal year?",
+      "sql": "SELECT\n    C.ZONE_CODE,\n    C.ZONE_NAME,\n    ROUND(C.CURRENT_YEAR_SALES, 2) AS CURRENT_YEAR_SALES,\n    ROUND(COALESCE(P.PREVIOUS_YEAR_SALES, 0), 2) AS PREVIOUS_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES - COALESCE(P.PREVIOUS_YEAR_SALES, 0), 2) AS SALES_CHANGE,\n    ROUND(100 * (C.CURRENT_YEAR_SALES - COALESCE(P.PREVIOUS_YEAR_SALES, 0)) / NULLIF(P.PREVIOUS_YEAR_SALES, 0), 2) AS GROWTH_PERCENT\nFROM (\n    SELECT ZONE_CODE, ZONE_NAME, SUM(INVOICE_AMOUNT) AS CURRENT_YEAR_SALES\n    FROM SEM_LPG_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\n    GROUP BY ZONE_CODE, ZONE_NAME\n) AS C\nLEFT JOIN (\n    SELECT ZONE_CODE, SUM(INVOICE_AMOUNT) AS PREVIOUS_YEAR_SALES\n    FROM SEM_LPG_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES))\n    GROUP BY ZONE_CODE\n) AS P ON C.ZONE_CODE = P.ZONE_CODE\nORDER BY C.CURRENT_YEAR_SALES DESC;"
+    },
+    {
+      "id": 19,
+      "complexity": "advanced",
+      "input_text": "Which top 10 LPG customers show the highest sales growth in the latest fiscal year compared with the previous fiscal year?",
+      "sql": "SELECT\n    C.CUSTOMER_CODE,\n    C.CUSTOMER_NAME,\n    ROUND(P.PREVIOUS_YEAR_SALES, 2) AS PREVIOUS_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES, 2) AS CURRENT_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES - P.PREVIOUS_YEAR_SALES, 2) AS SALES_GROWTH_VALUE,\n    ROUND(100 * (C.CURRENT_YEAR_SALES - P.PREVIOUS_YEAR_SALES) / NULLIF(P.PREVIOUS_YEAR_SALES, 0), 2) AS SALES_GROWTH_PERCENT\nFROM (\n    SELECT CUSTOMER_CODE, CUSTOMER_NAME, SUM(INVOICE_AMOUNT) AS CURRENT_YEAR_SALES\n    FROM SEM_LPG_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\n    GROUP BY CUSTOMER_CODE, CUSTOMER_NAME\n) AS C\nINNER JOIN (\n    SELECT CUSTOMER_CODE, SUM(INVOICE_AMOUNT) AS PREVIOUS_YEAR_SALES\n    FROM SEM_LPG_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES))\n    GROUP BY CUSTOMER_CODE\n) AS P ON C.CUSTOMER_CODE = P.CUSTOMER_CODE\nWHERE P.PREVIOUS_YEAR_SALES <> 0\nORDER BY SALES_GROWTH_PERCENT DESC\nLIMIT 10;"
+    },
+    {
+      "id": 20,
+      "complexity": "advanced",
+      "input_text": "How does LPG sales performance vary by LPG customer group and market type?",
+      "sql": "SELECT\n    LPG_CUSTOMER_GROUP,\n    LPG_MARKET_TYPE,\n    COUNT(DISTINCT CUSTOMER_CODE) AS CUSTOMER_COUNT,\n    COUNT(DISTINCT SALES_TRANSACTION_ID) AS TRANSACTION_COUNT,\n    ROUND(SUM(SHIPPED_QUANTITY), 2) AS SHIPPED_QUANTITY,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY LPG_CUSTOMER_GROUP, LPG_MARKET_TYPE\nORDER BY SALES_VALUE DESC;"
+    }
+  ]
+}
