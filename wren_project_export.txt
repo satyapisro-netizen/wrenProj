@@ -1,0 +1,3676 @@
+
+===== FILE: crossDomainRules.txt =====
+
+The available sales models are:
+
+- `sem_retail_sales`
+- `sem_lpg_sales`
+- `sem_lubes_sales`
+- `sem_direct_sales`
+
+## Business-line selection
+
+- If the user clearly mentions Retail, LPG, Lubes or Direct Sales, use the corresponding model.
+- If the user does not specify a business line, ask whether the question is for Retail, LPG, Lubes, Direct Sales or all businesses.
+- If the previous question clearly established the business line, continue using that model.
+- Do not select a model merely because it contains a similarly named column.
+
+## Cross-business comparisons
+
+- Do not join the four sales models at transaction level.
+- Query and aggregate each model separately.
+- Combine aggregated results using `UNION ALL`.
+- Include a constant `BUSINESS_LINE` value in every result.
+- Apply the same metric and time period to every selected model.
+- Use sales value as the default cross-business comparison metric.
+- Sales value means `SUM(INVOICE_AMOUNT)`.
+- Compare invoice count, customer count and product count separately within each business model.
+
+## Physical measures
+
+- Do not add sales volume across businesses unless all values have been converted to one approved unit.
+- Do not add shipped quantity across businesses when `QUANTITY_UOM` differs.
+- Do not add net weight across businesses when `WEIGHT_UOM` differs.
+- When units differ, return separate totals by `BUSINESS_LINE` and the relevant UOM.
+- If the user requests one overall physical quantity without specifying a common unit, ask for clarification.
+
+## Time alignment
+
+- Apply the same date range, `FISCAL_YEAR` or `YEAR_MONTH` to every business model.
+- For latest-year comparisons, use the latest financial year available in every selected model.
+- If there is no common latest financial year, show each model’s coverage or ask the user which period to use.
+- Do not compare different periods without clearly stating the difference.
+
+## Ambiguity handling
+
+- “Sales” means `SUM(INVOICE_AMOUNT)`.
+- “Top” means ranking by sales value unless the user specifies volume, weight or quantity.
+- “Latest month” means the maximum available `YEAR_MONTH`.
+- “Latest financial year” means the maximum available `FISCAL_YEAR`.
+- For Lubes and Direct Sales, general state-wise sales uses `SALES_STATE_NAME`.
+- Customer-location questions use `CUSTOMER_STATE_NAME`.
+- If a question has more than one materially different valid interpretation, ask one concise clarification question instead of guessing.
+
+## Output rules
+
+- Include `BUSINESS_LINE` in all cross-business results.
+- State the metric and period used.
+- Include UOM fields with every volume, quantity or weight result.
+- Round monetary values, averages, percentages and ratios to two decimal places.
+- Do not expose internal transaction identifiers unless requested.
+
+===== FILE: README.md =====
+
+# wrenProj
+
+===== FILE: sem_direct_sales\instructions.txt =====
+
+Use `sem_direct_sales` for questions about:
+
+- Direct Sales
+- Industrial sales
+- Commercial sales
+- Industrial customer
+- Commercial customer
+- HQO
+- Non-HQO
+- Direct customer group
+- Industry classification
+- Industry-wise sales
+- Institutional customer
+
+## Business terminology
+
+- Direct Sales means sales to industrial, commercial or institutional customers represented in `sem_direct_sales`.
+- Customer means `CUSTOMER_CODE` and `CUSTOMER_NAME`.
+- HQO and Non-HQO classification means `CUSTOMER_TYPE`.
+- Direct customer segment means `DIRECT_CUSTOMER_GROUP`.
+- Industry means `INDUSTRY_CLASSIFICATION_DESCRIPTION`.
+- Industry code means `INDUSTRY_CLASSIFICATION_CODE`.
+- Industry section means `INDUSTRY_SECTION`.
+- Industry division means `INDUSTRY_DIVISION`.
+- Product means `PRODUCT_CODE` and `PRODUCT_NAME`.
+- Product group means `PRODUCT_GROUP_NAME`.
+- Plant means `PLANT_NAME`.
+
+## Customer-classification rules
+
+- Use `CUSTOMER_TYPE` for HQO versus Non-HQO analysis.
+- Use `DIRECT_CUSTOMER_GROUP` for Direct Sales customer-group analysis.
+- Do not infer HQO or Non-HQO from customer names.
+- Do not use `CUSTOMER_GROUP_2_NAME` or `CUSTOMER_GROUP_5_NAME` as a replacement for `DIRECT_CUSTOMER_GROUP`.
+- The source view defaults unmapped `CUSTOMER_TYPE` records to Non-HQO.
+- The source view defaults unmapped Direct customer groups to OTHERS.
+- Therefore, Non-HQO and OTHERS may contain both genuinely classified and unmapped customers.
+- When reporting Non-HQO or OTHERS results, state that the category may include unmapped customers.
+- Do not present Non-HQO or OTHERS as fully validated classifications unless source mapping completeness has been confirmed.
+
+## Industry rules
+
+- Use `INDUSTRY_CLASSIFICATION_DESCRIPTION` for general industry-wise analysis.
+- Use `INDUSTRY_SECTION` for high-level sector grouping.
+- Use `INDUSTRY_DIVISION` for industry-division analysis.
+- `INDUSTRY_DIVISION` is different from `SALES_DIVISION_NAME`.
+- Do not use `SALES_DIVISION_NAME` when the user asks for customer industry.
+- If a customer has no industry classification, retain it as Unclassified rather than silently excluding it.
+
+## Geography rules
+
+- State-wise sales means `SALES_STATE_NAME`.
+- Customer-state or customer-location questions mean `CUSTOMER_STATE_NAME`.
+- Do not use `CUSTOMER_STATE_NAME` as the default for general state-wise sales.
+- Zone means `ZONE_NAME`.
+- Region or RO means `REGIONAL_OFFICE_NAME`.
+- Sales area means `SALES_AREA_NAME`.
+- District means `DISTRICT_NAME`.
+- Plant means `PLANT_NAME`.
+
+## Metric rules
+
+- Sales, Direct Sales, industrial sales, commercial sales, sales value, revenue, turnover and invoice value mean `SUM(INVOICE_AMOUNT)`.
+- Sales volume means `SUM(SALES_VOLUME)`.
+- Always return or group by `VOLUME_UOM`.
+- Never combine different `VOLUME_UOM` values.
+- Shipped quantity means `SUM(SHIPPED_QUANTITY)`.
+- Always return or group by `QUANTITY_UOM`.
+- Net weight means `SUM(NET_WEIGHT)`.
+- Always return or group by `WEIGHT_UOM`.
+- Invoice count means `COUNT(DISTINCT INVOICE_NUMBER)`.
+- Customer count means `COUNT(DISTINCT CUSTOMER_CODE)`.
+- Product count means `COUNT(DISTINCT PRODUCT_CODE)`.
+- Transaction count means `COUNT(*)`.
+
+## Price and realization rules
+
+- Direct Sales product groups may use different pricing bases.
+- Never sum `UNIT_PRICE`.
+- Never sum `UNIT_PRICE_PER_MT`.
+- Never use a simple average of `UNIT_PRICE` or `UNIT_PRICE_PER_MT` across products, units or sources.
+- Weight-based realization means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(NET_WEIGHT), 0)`.
+- Calculate weight-based realization only within one `WEIGHT_UOM`.
+- Volume-based realization means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(SALES_VOLUME), 0)`.
+- Calculate volume-based realization only within one `VOLUME_UOM`.
+- When the user asks for average price without specifying the basis, ask whether the calculation should be value per weight unit or value per volume unit.
+
+## Date rules
+
+- Use `INVOICE_DATE` as the default transaction date.
+- Financial year or FY means `FISCAL_YEAR`.
+- Group and sort monthly analysis by `YEAR_MONTH`.
+- For “latest financial year,” use the maximum available `FISCAL_YEAR` in `sem_direct_sales`.
+- For “latest month,” use the maximum available `YEAR_MONTH` in the Direct Sales model.
+
+## Ranking rules
+
+- “Top Direct Sales customers” means ranking customers by sales value unless another metric is specified.
+- “Top industries” means ranking `INDUSTRY_CLASSIFICATION_DESCRIPTION` by sales value unless weight or volume is requested.
+- “Top customer groups” means ranking `DIRECT_CUSTOMER_GROUP` by sales value.
+- “Best-performing zone” means the zone with the highest sales value unless the user specifies another metric.
+- Apply `LIMIT 10` when the user requests top results without specifying a number.
+
+## Output rules
+
+- Round monetary values, averages, ratios and percentages to two decimal places.
+- Include the relevant unit with every quantity, volume or weight result.
+- Use clear aliases such as `DIRECT_SALES_VALUE`, `SALES_VOLUME`, `NET_WEIGHT`, `CUSTOMER_COUNT` and `INVOICE_COUNT`.
+- Apply `LIMIT 100` to detailed listings unless the user specifies another limit.
+- Do not expose internal identifiers unless specifically requested.
+
+===== FILE: sem_direct_sales\wren_project.yml =====
+
+schema_version: 5
+name: hpcl_sem_direct_sales
+catalog: wren
+schema: GeneralPurposeDB
+data_source: mysql
+
+
+===== FILE: sem_direct_sales\knowledge\example_queries.yml =====
+
+examples: []
+
+
+===== FILE: sem_direct_sales\knowledge\query_defaults.yml =====
+
+defaults: {}
+
+
+===== FILE: sem_direct_sales\knowledge\rules\sem_direct_sales-query-rules.md =====
+
+# Direct Sales Transactions query rules
+
+> Draft generated by FluidAI from catalog metadata and optional DDL. Review and verify these statements with the data owner before production use.
+
+- Use SALES_TRANSACTION_ID as the identifier for a direct sales transaction record.
+- Use INVOICE_DATE as the date on which the sales invoice was issued.
+- Use CALENDAR_YEAR, CALENDAR_QUARTER, CALENDAR_MONTH, MONTH_NAME, YEAR_MONTH, WEEK_OF_YEAR, FISCAL_YEAR, IS_HOLIDAY, and HOLIDAY_NAME as transaction-date-related attributes.
+- Use PRODUCT_CODE, PRODUCT_NAME, PRODUCT_GROUP_CODE, and PRODUCT_GROUP_NAME to describe the product and product group.
+- Use CUSTOMER_CODE, CUSTOMER_NAME, CUSTOMER_SHORT_NAME, SOLD_TO_CUSTOMER_CODE, SHIP_TO_CUSTOMER_CODE, CUSTOMER_GROUP, CUSTOMER_GROUP_2_NAME, and CUSTOMER_GROUP_5_NAME to describe customer associations and classifications.
+- Use INVOICE_NUMBER, INVOICE_LINE_NUMBER, INVOICE_TYPE, DELIVERY_ORDER_NUMBER, and DELIVERY_ORDER_LINE_NUMBER as invoice and delivery-order reference attributes.
+- Use CUSTOMER_CITY, CUSTOMER_TYPE, and DIRECT_CUSTOMER_GROUP as customer-related attributes.
+- Use industry classification fields to describe the industry associated with the sales record.
+- Use sales organization fields such as SALES_AREA_NAME, REGIONAL_OFFICE_NAME, ZONE_NAME, DISTRICT_NAME, SBU_NAME, and SALES_DIVISION_NAME as descriptive attributes.
+- Use sales and customer state fields separately; SALES_STATE_* describes the sale and CUSTOMER_STATE_* describes the customer.
+- Treat SHIPPED_QUANTITY as a decimal quantity and use QUANTITY_UOM to identify its unit of measure.
+- Treat NET_WEIGHT as a decimal-valued field for product net weight.
+- Treat INVOICE_AMOUNT as a nullable invoice amount; do not assign a currency.
+- Treat UNIT_PRICE as a decimal amount per sales unit.
+- Treat UNIT_PRICE_PER_MT as a nullable unit price per metric ton.
+- Use VOLUME_UOM with SALES_VOLUME to identify the sales-volume unit.
+- Use WEIGHT_UOM to identify the unit of the recorded weight or net weight.
+
+## Verify before production
+
+- Confirm the row grain and whether SALES_TRANSACTION_ID is unique across the model.
+- Confirm definitions and allowed values for IS_HOLIDAY and other coded attributes.
+- Confirm whether invoice, delivery-order, sold-to, and ship-to identifiers support joins to other models.
+- Confirm aggregation rules for shipping quantities, weights, volumes, invoice amounts, and unit prices.
+- Confirm currencies and units for monetary, quantity, weight, and volume columns.
+- Confirm date conventions and whether the provided calendar and fiscal attributes are derived consistently from INVOICE_DATE.
+- Confirm the row grain and whether aggregation of SHIPPED_QUANTITY or NET_WEIGHT is valid.
+- Confirm the unit of measure for NET_WEIGHT.
+- Define MRN_CODE and MRN_NAME because their descriptions are absent.
+- Confirm available transaction-date, invoice-amount, and unit-price fields; they are referenced in the catalog summary but are not supplied here.
+- Confirm join keys and relationship rules for invoices and delivery orders.
+- Confirm whether any default measures, currency conventions, or date-filter conventions should be defined.
+- Currency for INVOICE_AMOUNT is unspecified.
+- The unit represented by SALES_VOLUME is unspecified beyond VOLUME_UOM.
+- It is unresolved whether WEIGHT_UOM applies to recorded weight, net weight, or both.
+- Row grain is not specified.
+- Join keys for invoices and delivery orders are not specified.
+- Default measures, aggregation behavior, and null-handling rules are not specified.
+
+## Safe defaults
+
+- No default measure, value synonym, currency, unit conversion, or fiscal-calendar rule has been configured. Add only owner-approved rules.
+- Query only this project's semantic model and its listed columns.
+
+
+===== FILE: sem_direct_sales\knowledge\sql\Direct Sales queries.json =====
+
+{
+  "view_name": "SEM_DIRECT_SALES",
+  "description": "Twenty natural-language Direct Sales questions with ready-to-run MySQL queries, ordered from simple to complex.",
+  "assumptions": [
+    "YEAR_MONTH is stored in a chronologically sortable format such as YYYYMM or YYYY-MM.",
+    "INVOICE_AMOUNT represents net sales; returns or credit notes may appear as negative values.",
+    "SALES_TRANSACTION_ID may occur on multiple invoice lines, so transaction counts use COUNT(DISTINCT SALES_TRANSACTION_ID).",
+    "The previous fiscal year is identified as the second-highest available FISCAL_YEAR value."
+  ],
+  "queries": [
+    {
+      "id": 1,
+      "complexity": "simple",
+      "input_text": "What is the total Direct sales value?",
+      "sql": "SELECT\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS TOTAL_SALES_VALUE\nFROM SEM_DIRECT_SALES;"
+    },
+    {
+      "id": 2,
+      "complexity": "simple",
+      "input_text": "What is the total Direct quantity shipped?",
+      "sql": "SELECT\n    ROUND(SUM(SHIPPED_QUANTITY), 2) AS TOTAL_SHIPPED_QUANTITY\nFROM SEM_DIRECT_SALES;"
+    },
+    {
+      "id": 3,
+      "complexity": "simple",
+      "input_text": "What is the total Direct sales volume?",
+      "sql": "SELECT\n    ROUND(SUM(SALES_VOLUME), 2) AS TOTAL_SALES_VOLUME\nFROM SEM_DIRECT_SALES;"
+    },
+    {
+      "id": 4,
+      "complexity": "simple",
+      "input_text": "How many Direct sales transactions are available?",
+      "sql": "SELECT\n    COUNT(DISTINCT SALES_TRANSACTION_ID) AS TOTAL_SALES_TRANSACTIONS\nFROM SEM_DIRECT_SALES;"
+    },
+    {
+      "id": 5,
+      "complexity": "simple",
+      "input_text": "What is the Direct sales value by fiscal year?",
+      "sql": "SELECT\n    FISCAL_YEAR,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nGROUP BY FISCAL_YEAR\nORDER BY FISCAL_YEAR;"
+    },
+    {
+      "id": 6,
+      "complexity": "intermediate",
+      "input_text": "What is the monthly Direct sales value for the latest fiscal year?",
+      "sql": "SELECT\n    `YEAR_MONTH`,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nWHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES)\nGROUP BY `YEAR_MONTH`\nORDER BY `YEAR_MONTH`;"
+    },
+    {
+      "id": 7,
+      "complexity": "intermediate",
+      "input_text": "What is the quarterly Direct sales value for the latest fiscal year?",
+      "sql": "SELECT\n    CALENDAR_QUARTER,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nWHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES)\nGROUP BY CALENDAR_QUARTER\nORDER BY CALENDAR_QUARTER;"
+    },
+    {
+      "id": 8,
+      "complexity": "intermediate",
+      "input_text": "What is the Direct sales value by product group?",
+      "sql": "SELECT\n    PRODUCT_GROUP_CODE,\n    PRODUCT_GROUP_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nGROUP BY PRODUCT_GROUP_CODE, PRODUCT_GROUP_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 9,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 Direct products by sales value?",
+      "sql": "SELECT\n    PRODUCT_CODE,\n    PRODUCT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nGROUP BY PRODUCT_CODE, PRODUCT_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 10,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 Direct customers by sales value?",
+      "sql": "SELECT\n    CUSTOMER_CODE,\n    CUSTOMER_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nGROUP BY CUSTOMER_CODE, CUSTOMER_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 11,
+      "complexity": "intermediate",
+      "input_text": "What is the Direct sales value by zone?",
+      "sql": "SELECT\n    ZONE_CODE,\n    ZONE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nGROUP BY ZONE_CODE, ZONE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 12,
+      "complexity": "intermediate",
+      "input_text": "What is the Direct sales value by regional office?",
+      "sql": "SELECT\n    REGIONAL_OFFICE_CODE,\n    REGIONAL_OFFICE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nGROUP BY REGIONAL_OFFICE_CODE, REGIONAL_OFFICE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 13,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 districts for Direct sales?",
+      "sql": "SELECT\n    DISTRICT_CODE,\n    DISTRICT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nGROUP BY DISTRICT_CODE, DISTRICT_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 14,
+      "complexity": "intermediate",
+      "input_text": "What is the Direct sales value by plant?",
+      "sql": "SELECT\n    PLANT_CODE,\n    PLANT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nGROUP BY PLANT_CODE, PLANT_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 15,
+      "complexity": "advanced",
+      "input_text": "What is the average Direct sales value per transaction by zone?",
+      "sql": "SELECT\n    ZONE_NAME,\n    COUNT(*) AS TRANSACTION_COUNT,\n    ROUND(AVG(TRANSACTION_VALUE), 2) AS AVERAGE_TRANSACTION_VALUE\nFROM (\n    SELECT ZONE_NAME, SALES_TRANSACTION_ID, SUM(INVOICE_AMOUNT) AS TRANSACTION_VALUE\n    FROM SEM_DIRECT_SALES\n    GROUP BY ZONE_NAME, SALES_TRANSACTION_ID\n) AS TRANSACTION_SUMMARY\nGROUP BY ZONE_NAME\nORDER BY AVERAGE_TRANSACTION_VALUE DESC;"
+    },
+    {
+      "id": 16,
+      "complexity": "advanced",
+      "input_text": "What percentage of total Direct sales comes from each zone?",
+      "sql": "SELECT\n    ZONE_CODE,\n    ZONE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE,\n    ROUND(100 * SUM(INVOICE_AMOUNT) / NULLIF((SELECT SUM(INVOICE_AMOUNT) FROM SEM_DIRECT_SALES), 0), 2) AS SALES_CONTRIBUTION_PERCENT\nFROM SEM_DIRECT_SALES\nGROUP BY ZONE_CODE, ZONE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 17,
+      "complexity": "advanced",
+      "input_text": "Which Direct products recorded sales in the latest fiscal year but not in the previous fiscal year?",
+      "sql": "SELECT DISTINCT\n    C.PRODUCT_CODE,\n    C.PRODUCT_NAME\nFROM SEM_DIRECT_SALES AS C\nWHERE C.FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES)\n  AND NOT EXISTS (\n      SELECT 1\n      FROM SEM_DIRECT_SALES AS P\n      WHERE P.PRODUCT_CODE = C.PRODUCT_CODE\n        AND P.FISCAL_YEAR = (\n            SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES\n            WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES)\n        )\n  )\nORDER BY C.PRODUCT_NAME;"
+    },
+    {
+      "id": 18,
+      "complexity": "advanced",
+      "input_text": "How does the latest fiscal year's zone-wise Direct sales compare with the previous fiscal year?",
+      "sql": "SELECT\n    C.ZONE_CODE,\n    C.ZONE_NAME,\n    ROUND(C.CURRENT_YEAR_SALES, 2) AS CURRENT_YEAR_SALES,\n    ROUND(COALESCE(P.PREVIOUS_YEAR_SALES, 0), 2) AS PREVIOUS_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES - COALESCE(P.PREVIOUS_YEAR_SALES, 0), 2) AS SALES_CHANGE,\n    ROUND(100 * (C.CURRENT_YEAR_SALES - COALESCE(P.PREVIOUS_YEAR_SALES, 0)) / NULLIF(P.PREVIOUS_YEAR_SALES, 0), 2) AS GROWTH_PERCENT\nFROM (\n    SELECT ZONE_CODE, ZONE_NAME, SUM(INVOICE_AMOUNT) AS CURRENT_YEAR_SALES\n    FROM SEM_DIRECT_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES)\n    GROUP BY ZONE_CODE, ZONE_NAME\n) AS C\nLEFT JOIN (\n    SELECT ZONE_CODE, SUM(INVOICE_AMOUNT) AS PREVIOUS_YEAR_SALES\n    FROM SEM_DIRECT_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES))\n    GROUP BY ZONE_CODE\n) AS P ON C.ZONE_CODE = P.ZONE_CODE\nORDER BY C.CURRENT_YEAR_SALES DESC;"
+    },
+    {
+      "id": 19,
+      "complexity": "advanced",
+      "input_text": "Which top 10 Direct customers show the highest sales growth in the latest fiscal year compared with the previous fiscal year?",
+      "sql": "SELECT\n    C.CUSTOMER_CODE,\n    C.CUSTOMER_NAME,\n    ROUND(P.PREVIOUS_YEAR_SALES, 2) AS PREVIOUS_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES, 2) AS CURRENT_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES - P.PREVIOUS_YEAR_SALES, 2) AS SALES_GROWTH_VALUE,\n    ROUND(100 * (C.CURRENT_YEAR_SALES - P.PREVIOUS_YEAR_SALES) / NULLIF(P.PREVIOUS_YEAR_SALES, 0), 2) AS SALES_GROWTH_PERCENT\nFROM (\n    SELECT CUSTOMER_CODE, CUSTOMER_NAME, SUM(INVOICE_AMOUNT) AS CURRENT_YEAR_SALES\n    FROM SEM_DIRECT_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES)\n    GROUP BY CUSTOMER_CODE, CUSTOMER_NAME\n) AS C\nINNER JOIN (\n    SELECT CUSTOMER_CODE, SUM(INVOICE_AMOUNT) AS PREVIOUS_YEAR_SALES\n    FROM SEM_DIRECT_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_DIRECT_SALES))\n    GROUP BY CUSTOMER_CODE\n) AS P ON C.CUSTOMER_CODE = P.CUSTOMER_CODE\nWHERE P.PREVIOUS_YEAR_SALES <> 0\nORDER BY SALES_GROWTH_PERCENT DESC\nLIMIT 10;"
+    },
+    {
+      "id": 20,
+      "complexity": "advanced",
+      "input_text": "How does Direct sales performance vary by customer type and industry section?",
+      "sql": "SELECT\n    CUSTOMER_TYPE,\n    INDUSTRY_SECTION,\n    COUNT(DISTINCT CUSTOMER_CODE) AS CUSTOMER_COUNT,\n    COUNT(DISTINCT SALES_TRANSACTION_ID) AS TRANSACTION_COUNT,\n    ROUND(SUM(SHIPPED_QUANTITY), 2) AS SHIPPED_QUANTITY,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_DIRECT_SALES\nGROUP BY CUSTOMER_TYPE, INDUSTRY_SECTION\nORDER BY SALES_VALUE DESC;"
+    }
+  ]
+}
+
+===== FILE: sem_direct_sales\models\sem_direct_sales\metadata.yml =====
+
+name: sem_direct_sales
+description: Direct Sales Transactions provides direct sales transaction details linked
+  to invoices and delivery orders. It includes transaction dates, products, customers,
+  sales organization attributes, shipping quantities, weights, volumes, invoice amounts,
+  and unit prices for sales analysis.
+properties:
+  description: Direct Sales Transactions
+table_reference:
+  schema: GeneralPurposeDB
+  table: SEM_DIRECT_SALES
+columns:
+- name: BUSINESS_LINE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Business line
+    description: Business line associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_TRANSACTION_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales transaction identifier
+    description: Unique identifier for a direct sales transaction record.
+    type_basis: from catalog dictionary type varchar(100)
+- name: SOURCE_SYSTEM_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Source system identifier
+    description: Identifier of the source system for the direct sales transaction
+      record.
+    type_basis: from catalog dictionary type varchar(10)
+- name: INVOICE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice number
+    description: Reference number identifying a direct sales invoice.
+    type_basis: from catalog dictionary type varchar(16)
+- name: INVOICE_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice line number
+    description: Identifier or sequence number for a line item within an invoice.
+    type_basis: from catalog dictionary type varchar(6)
+- name: INVOICE_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice type
+    description: Type code identifying the kind of invoice associated with the direct
+      sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DELIVERY_ORDER_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery order number
+    description: Reference number identifying the delivery order associated with a
+      direct sales transaction.
+    type_basis: from catalog dictionary type varchar(18)
+- name: DELIVERY_ORDER_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery order line number
+    description: Identifier for the line item within a delivery order, stored as a
+      nullable text value of up to 11 characters.
+    type_basis: from catalog dictionary type varchar(11)
+- name: INVOICE_DATE
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice date
+    description: Date on which the sales invoice was issued for the direct sales transaction.
+    type_basis: from catalog dictionary type date
+- name: CALENDAR_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar year
+    description: Calendar year of the direct sales transaction invoice date.
+    type_basis: from catalog dictionary type int(4)
+- name: CALENDAR_QUARTER
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar quarter
+    description: Calendar quarter in which the direct sales transaction occurred,
+      typically represented as 1 through 4.
+    type_basis: from catalog dictionary type int(1)
+- name: CALENDAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar month
+    description: Numeric calendar month associated with the sales transaction or invoice
+      date, ranging from 1 to 12.
+    type_basis: from catalog dictionary type int(2)
+- name: MONTH_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Month name
+    description: Name of the calendar month associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(25)
+- name: YEAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Year and month
+    description: Calendar year and month represented as a six-digit YYYYMM value for
+      the sales transaction.
+    type_basis: from catalog dictionary type int(6)
+- name: WEEK_OF_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Week of year
+    description: Calendar week number of the year associated with the sales transaction.
+    type_basis: from catalog dictionary type int(2)
+- name: FISCAL_YEAR
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Fiscal year
+    description: Fiscal year associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: IS_HOLIDAY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday indicator
+    description: Indicates whether the direct sales transaction date falls on a holiday.
+    type_basis: from catalog dictionary type varchar(1)
+- name: HOLIDAY_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday name
+    description: Name of the holiday associated with the sales transaction date, when
+      applicable.
+    type_basis: from catalog dictionary type varchar(100)
+- name: PRODUCT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product code
+    description: Product code identifying the product associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product name
+    description: Name of the product associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_GROUP_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product group code
+    description: Code identifying the product group associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(9)
+- name: PRODUCT_GROUP_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product group name
+    description: Name of the product group associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(60)
+- name: CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer code
+    description: Code identifying the customer associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(20)
+- name: CUSTOMER_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer name
+    description: Name of the customer associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(35)
+- name: CUSTOMER_SHORT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer short name
+    description: Short name or abbreviated identifier of the customer associated with
+      the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: SOLD_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sold-to customer code
+    description: Code identifying the customer to whom the sale was made.
+    type_basis: from catalog dictionary type varchar(10)
+- name: SHIP_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Ship-to customer code
+    description: Code identifying the customer to whom the goods were shipped.
+    type_basis: from catalog dictionary type varchar(10)
+- name: CUSTOMER_GROUP
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer group
+    description: Classification group assigned to the customer in the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(16)
+- name: CUSTOMER_GROUP_2_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer group level 2 name
+    description: Name of the second-level customer group classification associated
+      with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_GROUP_5_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer group level 5 name
+    description: Name of the level 5 customer group associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_CITY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer city
+    description: City of the customer associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(35)
+- name: CUSTOMER_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer classification
+    description: Classification of the customer associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(100)
+- name: DIRECT_CUSTOMER_GROUP
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Direct customer group
+    description: Direct customer group classification associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(100)
+- name: INDUSTRY_CLASSIFICATION_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Industry classification code
+    description: Code identifying the industry classification associated with the
+      sales record.
+    type_basis: from catalog dictionary type varchar(20)
+- name: INDUSTRY_SECTION
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Industry section
+    description: Industry section associated with the direct sales record.
+    type_basis: from catalog dictionary type varchar(1000)
+- name: INDUSTRY_DIVISION
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Industry division
+    description: Industry division classification associated with the direct sales
+      transaction or customer.
+    type_basis: from catalog dictionary type varchar(1000)
+- name: INDUSTRY_CLASSIFICATION_DESCRIPTION
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Industry classification description
+    description: Textual description of the customer's industry classification.
+    type_basis: from catalog dictionary type varchar(1000)
+- name: SALES_AREA_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area code
+    description: Code identifying the sales area associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: SALES_AREA_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area name
+    description: Name of the sales area associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: REGIONAL_OFFICE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office code
+    description: Code identifying the regional office associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: REGIONAL_OFFICE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office name
+    description: Name of the regional office associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: ZONE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales zone code
+    description: Code identifying the sales zone associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(3)
+- name: ZONE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales zone name
+    description: Name of the sales zone associated with the direct sales transaction.
+    type_basis: from catalog dictionary type longtext
+- name: SALES_STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales state code
+    description: Two-character code identifying the state associated with the sale.
+    type_basis: from catalog dictionary type varchar(2)
+- name: SALES_STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales state name
+    description: Name of the state associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(25)
+- name: CUSTOMER_STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer state code
+    description: Two-character code identifying the customer's state.
+    type_basis: from catalog dictionary type varchar(2)
+- name: CUSTOMER_STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer state name
+    description: Name of the state associated with the customer.
+    type_basis: from catalog dictionary type varchar(25)
+- name: DISTRICT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales district code
+    description: Four-character code identifying the sales district associated with
+      the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DISTRICT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales district name
+    description: Name of the district associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: SBU_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit code
+    description: Code identifying the strategic business unit associated with the
+      direct sales transaction.
+    type_basis: from catalog dictionary type longtext
+- name: SBU_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit name
+    description: Name of the strategic business unit associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type longtext
+- name: DISTRIBUTION_CHANNEL_NM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Distribution channel name
+    description: Name of the distribution channel associated with the direct sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_DIVISION_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales division name
+    description: Name of the sales division associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: PLANT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant code
+    description: Code identifying the plant associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: PLANT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant name
+    description: Name of the plant associated with the direct sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: MRN_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms: []
+    description: Column MRN_CODE from GeneralPurposeDB.SEM_DIRECT_SALES.
+    type_basis: from catalog dictionary type varchar(21)
+- name: MRN_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms: []
+    description: Column MRN_NAME from GeneralPurposeDB.SEM_DIRECT_SALES.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SHIPPED_QUANTITY
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Shipped product quantity
+    description: Quantity of product shipped for the direct sales transaction, recorded
+      as a decimal value.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: QUANTITY_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Quantity unit of measure
+    description: Unit of measure for the shipped quantity.
+    type_basis: from catalog dictionary type varchar(3)
+- name: NET_WEIGHT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product net weight
+    description: Net weight of products in the direct sales transaction, recorded
+      as a decimal value.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: WEIGHT_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Weight Unit
+    description: Unit of measure for the recorded weight or net weight.
+    type_basis: from catalog dictionary type varchar(3)
+- name: SALES_VOLUME
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales Volume
+    description: Sales volume for the direct sales transaction; unit is unspecified.
+    type_basis: from catalog dictionary type decimal(37,6)
+- name: VOLUME_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales Volume Unit
+    description: Unit of measure for the sales volume.
+    type_basis: from catalog dictionary type varchar(3)
+- name: INVOICE_AMOUNT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Value
+    description: Invoice amount for the direct sales transaction, stored as a nullable
+      decimal value; currency is not specified.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Price per Unit
+    description: Unit price for the direct sales transaction, expressed as a decimal
+      amount per sales unit.
+    type_basis: from catalog dictionary type decimal(26,8)
+- name: UNIT_PRICE_PER_MT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Price per Metric Ton
+    description: Unit price per metric ton for the direct sales transaction; may be
+      null.
+    type_basis: from catalog dictionary type decimal(47,18)
+
+
+===== FILE: sem_lpg_sales\instructions.txt =====
+
+Use `sem_lpg_sales` for questions about:
+
+- LPG
+- Liquefied Petroleum Gas
+- LPG Distributor
+- Distributor sales
+- Bulk LPG
+- LPG customer group
+- LPG market type
+- LPG market class
+- LPG customer
+- LPG plant
+- LPG sales area
+
+## Business terminology
+
+- LPG means Liquefied Petroleum Gas.
+- Distributor means the Distributor segment in `LPG_CUSTOMER_GROUP`.
+- Bulk means the Bulk segment in `LPG_CUSTOMER_GROUP`.
+- Other LPG customers means the Others segment in `LPG_CUSTOMER_GROUP`.
+- LPG customer segment means `LPG_CUSTOMER_GROUP`.
+- LPG market type means `LPG_MARKET_TYPE`.
+- LPG market class means `LPG_MARKET_CLASS`.
+- Customer means `CUSTOMER_CODE` and `CUSTOMER_NAME`.
+- Product means `PRODUCT_CODE` and `PRODUCT_NAME`.
+- Product group means `PRODUCT_GROUP_NAME`.
+- Zone means `ZONE_NAME`.
+- Region or RO means `REGIONAL_OFFICE_NAME`.
+- Sales area means `SALES_AREA_NAME`.
+- State means `STATE_NAME`.
+- District means `DISTRICT_NAME`.
+- Plant means `PLANT_NAME`.
+
+## Metric rules
+
+- Sales, LPG sales, sales value, revenue, turnover, invoice value and sales amount mean `SUM(INVOICE_AMOUNT)`.
+- LPG sales volume means `SUM(SALES_VOLUME)`.
+- Always return or group by `VOLUME_UOM` when calculating LPG volume.
+- Never combine different `VOLUME_UOM` values in one total.
+- Shipped quantity means `SUM(SHIPPED_QUANTITY)`.
+- Always return or group by `QUANTITY_UOM` when calculating shipped quantity.
+- Net weight means `SUM(NET_WEIGHT)`.
+- Always return or group by `WEIGHT_UOM` when calculating net weight.
+- Invoice count means `COUNT(DISTINCT INVOICE_NUMBER)`.
+- LPG customer count means `COUNT(DISTINCT CUSTOMER_CODE)`.
+- Product count means `COUNT(DISTINCT PRODUCT_CODE)`.
+- Transaction count means `COUNT(*)`.
+
+## LPG segmentation rules
+
+- For Distributor versus Bulk comparisons, group by `LPG_CUSTOMER_GROUP`.
+- Do not derive Distributor or Bulk from customer names.
+- Use the governed values available in `LPG_CUSTOMER_GROUP`.
+- Use `LPG_MARKET_TYPE` only for market-type questions.
+- Use `LPG_MARKET_CLASS` only for market-class questions.
+- Do not treat LPG market type, market class and customer group as the same concept.
+
+## Price rules
+
+- Never sum `UNIT_PRICE`.
+- Never sum `UNIT_PRICE_PER_MT`.
+- Do not use a simple average of `UNIT_PRICE` or `UNIT_PRICE_PER_MT`.
+- Average realization by volume means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(SALES_VOLUME), 0)`.
+- Calculate average realization only within one `VOLUME_UOM`.
+
+## Date rules
+
+- Use `INVOICE_DATE` as the default transaction date.
+- Financial year or FY means `FISCAL_YEAR`.
+- Month-wise analysis should group and sort by `YEAR_MONTH`.
+- For “latest financial year,” use the maximum available `FISCAL_YEAR` in `sem_lpg_sales`.
+- For “latest month,” use the maximum available `YEAR_MONTH` in the LPG model unless the user explicitly requests the current calendar month.
+
+## Ranking rules
+
+- “Top LPG customers” means ranking customers by sales value unless another metric is specified.
+- “Top LPG products” means ranking products by sales value unless volume or weight is requested.
+- “Best LPG zone” means the zone with the highest sales value unless the user specifies volume, growth or another measure.
+- Apply `LIMIT 10` when the user requests top results without specifying a number.
+
+## Output rules
+
+- Round monetary values, averages, ratios and percentages to two decimal places.
+- Include the relevant unit with every LPG volume, quantity or weight result.
+- Use clear aliases such as `LPG_SALES_VALUE`, `LPG_SALES_VOLUME`, `LPG_CUSTOMER_COUNT` and `INVOICE_COUNT`.
+- Apply `LIMIT 100` to detailed listings unless the user specifies another limit.
+- Do not expose internal identifiers unless specifically requested.
+
+===== FILE: sem_lpg_sales\wren_project.yml =====
+
+schema_version: 5
+name: hpcl_sem_lpg_sales
+catalog: wren
+schema: GeneralPurposeDB
+data_source: mysql
+
+
+===== FILE: sem_lpg_sales\knowledge\example_queries.yml =====
+
+examples: []
+
+
+===== FILE: sem_lpg_sales\knowledge\query_defaults.yml =====
+
+defaults: {}
+
+
+===== FILE: sem_lpg_sales\knowledge\rules\sem_lpg_sales-query-rules.md =====
+
+# LPG Sales Transactions query rules
+
+> Draft generated by FluidAI from catalog metadata and optional DDL. Review and verify these statements with the data owner before production use.
+
+- Use INVOICE_DATE as the invoice issue date.
+- Use CALENDAR_YEAR, CALENDAR_QUARTER, CALENDAR_MONTH, MONTH_NAME, YEAR_MONTH, WEEK_OF_YEAR, and FISCAL_YEAR only as the supplied calendar attributes.
+- Use PRODUCT_CODE, PRODUCT_NAME, PRODUCT_GROUP_CODE, and PRODUCT_GROUP_NAME for product-related filtering and grouping.
+- Use CUSTOMER_CODE, CUSTOMER_NAME, CUSTOMER_SHORT_NAME, SOLD_TO_CUSTOMER_CODE, SHIP_TO_CUSTOMER_CODE, CUSTOMER_SEGMENT_CODE, LPG_CUSTOMER_GROUP, and CUSTOMER_GROUP_2_NAME for customer-related filtering and grouping.
+- Treat SALES_TRANSACTION_ID, INVOICE_NUMBER, INVOICE_LINE_NUMBER, DELIVERY_ORDER_NUMBER, and DELIVERY_ORDER_LINE_NUMBER as identifier fields.
+- Use BUSINESS_LINE, SOURCE_SYSTEM_ID, INVOICE_TYPE, IS_HOLIDAY, and HOLIDAY_NAME only according to their described classifications, identifiers, codes, or indicators.
+- Use GeneralPurposeDB.SEM_LPG_SALES as the source for LPG sales transaction queries.
+- Treat customer, market, organizational, location, plant, MRN, and distribution-channel fields as descriptive attributes unless explicitly requested otherwise.
+- When querying SHIPPED_QUANTITY, include QUANTITY_UOM or explicitly filter to a specified quantity unit.
+- When querying NET_WEIGHT, include WEIGHT_UOM or explicitly filter to a specified weight unit.
+- When querying SALES_VOLUME, include VOLUME_UOM or explicitly filter to a specified volume unit.
+- Do not assume currency, default measures, or aggregations for INVOICE_AMOUNT or UNIT_PRICE.
+- Use UNIT_PRICE_PER_MT as the unit selling price for LPG per metric ton.
+- Treat UNIT_PRICE_PER_MT as a decimal(39,10) field and do not interpret it as an invoice amount or other total without explicit evidence.
+
+## Verify before production
+
+- Confirm the row grain and whether records represent transactions, invoice lines, or another level.
+- Define supported default measures and aggregation rules for quantities, weights, volumes, prices, and invoice amounts.
+- Confirm the units and currencies for quantity, weight, volume, price, and invoice amount fields.
+- Confirm whether any joins to other models or tables are supported.
+- Confirm date conventions and the relationship between transaction dates and INVOICE_DATE.
+- Confirm handling of nulls, duplicate identifiers, and data-quality exceptions.
+- Confirm supported joins and relationships to other entities or tables.
+- Define the currency for INVOICE_AMOUNT and UNIT_PRICE.
+- Define approved aggregations and any default measure.
+- Confirm date columns, date semantics, and date-filter conventions.
+- Clarify the meaning and permitted use of MRN_CODE and MRN_NAME.
+- Currency for UNIT_PRICE_PER_MT is not specified.
+- Aggregation behavior or a default measure for UNIT_PRICE_PER_MT is not specified.
+- Row grain and join relationships for this view are not specified.
+- Null, missing-value, and data-quality handling are not specified.
+
+## Safe defaults
+
+- No default measure, value synonym, currency, unit conversion, or fiscal-calendar rule has been configured. Add only owner-approved rules.
+- Query only this project's semantic model and its listed columns.
+
+
+===== FILE: sem_lpg_sales\knowledge\sql\LPG Sales queries.json =====
+
+{
+  "view_name": "SEM_LPG_SALES",
+  "description": "Twenty natural-language LPG Sales questions with ready-to-run MySQL queries, ordered from simple to complex.",
+  "assumptions": [
+    "YEAR_MONTH is stored in a chronologically sortable format such as YYYYMM or YYYY-MM.",
+    "INVOICE_AMOUNT represents net sales; returns or credit notes may appear as negative values.",
+    "SALES_TRANSACTION_ID may occur on multiple invoice lines, so transaction counts use COUNT(DISTINCT SALES_TRANSACTION_ID).",
+    "The previous fiscal year is identified as the second-highest available FISCAL_YEAR value."
+  ],
+  "queries": [
+    {
+      "id": 1,
+      "complexity": "simple",
+      "input_text": "What is the total LPG sales value?",
+      "sql": "SELECT\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS TOTAL_SALES_VALUE\nFROM SEM_LPG_SALES;"
+    },
+    {
+      "id": 2,
+      "complexity": "simple",
+      "input_text": "What is the total LPG quantity shipped?",
+      "sql": "SELECT\n    ROUND(SUM(SHIPPED_QUANTITY), 2) AS TOTAL_SHIPPED_QUANTITY\nFROM SEM_LPG_SALES;"
+    },
+    {
+      "id": 3,
+      "complexity": "simple",
+      "input_text": "What is the total LPG sales volume?",
+      "sql": "SELECT\n    ROUND(SUM(SALES_VOLUME), 2) AS TOTAL_SALES_VOLUME\nFROM SEM_LPG_SALES;"
+    },
+    {
+      "id": 4,
+      "complexity": "simple",
+      "input_text": "How many LPG sales transactions are available?",
+      "sql": "SELECT\n    COUNT(DISTINCT SALES_TRANSACTION_ID) AS TOTAL_SALES_TRANSACTIONS\nFROM SEM_LPG_SALES;"
+    },
+    {
+      "id": 5,
+      "complexity": "simple",
+      "input_text": "What is the LPG sales value by fiscal year?",
+      "sql": "SELECT\n    FISCAL_YEAR,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY FISCAL_YEAR\nORDER BY FISCAL_YEAR;"
+    },
+    {
+      "id": 6,
+      "complexity": "intermediate",
+      "input_text": "What is the monthly LPG sales value for the latest fiscal year?",
+      "sql": "SELECT\n    `YEAR_MONTH`,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nWHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\nGROUP BY `YEAR_MONTH`\nORDER BY `YEAR_MONTH`;"
+    },
+    {
+      "id": 7,
+      "complexity": "intermediate",
+      "input_text": "What is the quarterly LPG sales value for the latest fiscal year?",
+      "sql": "SELECT\n    CALENDAR_QUARTER,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nWHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\nGROUP BY CALENDAR_QUARTER\nORDER BY CALENDAR_QUARTER;"
+    },
+    {
+      "id": 8,
+      "complexity": "intermediate",
+      "input_text": "What is the LPG sales value by product group?",
+      "sql": "SELECT\n    PRODUCT_GROUP_CODE,\n    PRODUCT_GROUP_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY PRODUCT_GROUP_CODE, PRODUCT_GROUP_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 9,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 LPG products by sales value?",
+      "sql": "SELECT\n    PRODUCT_CODE,\n    PRODUCT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY PRODUCT_CODE, PRODUCT_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 10,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 LPG customers by sales value?",
+      "sql": "SELECT\n    CUSTOMER_CODE,\n    CUSTOMER_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY CUSTOMER_CODE, CUSTOMER_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 11,
+      "complexity": "intermediate",
+      "input_text": "What is the LPG sales value by zone?",
+      "sql": "SELECT\n    ZONE_CODE,\n    ZONE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY ZONE_CODE, ZONE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 12,
+      "complexity": "intermediate",
+      "input_text": "What is the LPG sales value by regional office?",
+      "sql": "SELECT\n    REGIONAL_OFFICE_CODE,\n    REGIONAL_OFFICE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY REGIONAL_OFFICE_CODE, REGIONAL_OFFICE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 13,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 districts for LPG sales?",
+      "sql": "SELECT\n    DISTRICT_CODE,\n    DISTRICT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY DISTRICT_CODE, DISTRICT_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 14,
+      "complexity": "intermediate",
+      "input_text": "What is the LPG sales value by plant?",
+      "sql": "SELECT\n    PLANT_CODE,\n    PLANT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY PLANT_CODE, PLANT_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 15,
+      "complexity": "advanced",
+      "input_text": "What is the average LPG sales value per transaction by zone?",
+      "sql": "SELECT\n    ZONE_NAME,\n    COUNT(*) AS TRANSACTION_COUNT,\n    ROUND(AVG(TRANSACTION_VALUE), 2) AS AVERAGE_TRANSACTION_VALUE\nFROM (\n    SELECT ZONE_NAME, SALES_TRANSACTION_ID, SUM(INVOICE_AMOUNT) AS TRANSACTION_VALUE\n    FROM SEM_LPG_SALES\n    GROUP BY ZONE_NAME, SALES_TRANSACTION_ID\n) AS TRANSACTION_SUMMARY\nGROUP BY ZONE_NAME\nORDER BY AVERAGE_TRANSACTION_VALUE DESC;"
+    },
+    {
+      "id": 16,
+      "complexity": "advanced",
+      "input_text": "What percentage of total LPG sales comes from each zone?",
+      "sql": "SELECT\n    ZONE_CODE,\n    ZONE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE,\n    ROUND(100 * SUM(INVOICE_AMOUNT) / NULLIF((SELECT SUM(INVOICE_AMOUNT) FROM SEM_LPG_SALES), 0), 2) AS SALES_CONTRIBUTION_PERCENT\nFROM SEM_LPG_SALES\nGROUP BY ZONE_CODE, ZONE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 17,
+      "complexity": "advanced",
+      "input_text": "Which LPG products recorded sales in the latest fiscal year but not in the previous fiscal year?",
+      "sql": "SELECT DISTINCT\n    C.PRODUCT_CODE,\n    C.PRODUCT_NAME\nFROM SEM_LPG_SALES AS C\nWHERE C.FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\n  AND NOT EXISTS (\n      SELECT 1\n      FROM SEM_LPG_SALES AS P\n      WHERE P.PRODUCT_CODE = C.PRODUCT_CODE\n        AND P.FISCAL_YEAR = (\n            SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES\n            WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\n        )\n  )\nORDER BY C.PRODUCT_NAME;"
+    },
+    {
+      "id": 18,
+      "complexity": "advanced",
+      "input_text": "How does the latest fiscal year's zone-wise LPG sales compare with the previous fiscal year?",
+      "sql": "SELECT\n    C.ZONE_CODE,\n    C.ZONE_NAME,\n    ROUND(C.CURRENT_YEAR_SALES, 2) AS CURRENT_YEAR_SALES,\n    ROUND(COALESCE(P.PREVIOUS_YEAR_SALES, 0), 2) AS PREVIOUS_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES - COALESCE(P.PREVIOUS_YEAR_SALES, 0), 2) AS SALES_CHANGE,\n    ROUND(100 * (C.CURRENT_YEAR_SALES - COALESCE(P.PREVIOUS_YEAR_SALES, 0)) / NULLIF(P.PREVIOUS_YEAR_SALES, 0), 2) AS GROWTH_PERCENT\nFROM (\n    SELECT ZONE_CODE, ZONE_NAME, SUM(INVOICE_AMOUNT) AS CURRENT_YEAR_SALES\n    FROM SEM_LPG_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\n    GROUP BY ZONE_CODE, ZONE_NAME\n) AS C\nLEFT JOIN (\n    SELECT ZONE_CODE, SUM(INVOICE_AMOUNT) AS PREVIOUS_YEAR_SALES\n    FROM SEM_LPG_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES))\n    GROUP BY ZONE_CODE\n) AS P ON C.ZONE_CODE = P.ZONE_CODE\nORDER BY C.CURRENT_YEAR_SALES DESC;"
+    },
+    {
+      "id": 19,
+      "complexity": "advanced",
+      "input_text": "Which top 10 LPG customers show the highest sales growth in the latest fiscal year compared with the previous fiscal year?",
+      "sql": "SELECT\n    C.CUSTOMER_CODE,\n    C.CUSTOMER_NAME,\n    ROUND(P.PREVIOUS_YEAR_SALES, 2) AS PREVIOUS_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES, 2) AS CURRENT_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES - P.PREVIOUS_YEAR_SALES, 2) AS SALES_GROWTH_VALUE,\n    ROUND(100 * (C.CURRENT_YEAR_SALES - P.PREVIOUS_YEAR_SALES) / NULLIF(P.PREVIOUS_YEAR_SALES, 0), 2) AS SALES_GROWTH_PERCENT\nFROM (\n    SELECT CUSTOMER_CODE, CUSTOMER_NAME, SUM(INVOICE_AMOUNT) AS CURRENT_YEAR_SALES\n    FROM SEM_LPG_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES)\n    GROUP BY CUSTOMER_CODE, CUSTOMER_NAME\n) AS C\nINNER JOIN (\n    SELECT CUSTOMER_CODE, SUM(INVOICE_AMOUNT) AS PREVIOUS_YEAR_SALES\n    FROM SEM_LPG_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_LPG_SALES))\n    GROUP BY CUSTOMER_CODE\n) AS P ON C.CUSTOMER_CODE = P.CUSTOMER_CODE\nWHERE P.PREVIOUS_YEAR_SALES <> 0\nORDER BY SALES_GROWTH_PERCENT DESC\nLIMIT 10;"
+    },
+    {
+      "id": 20,
+      "complexity": "advanced",
+      "input_text": "How does LPG sales performance vary by LPG customer group and market type?",
+      "sql": "SELECT\n    LPG_CUSTOMER_GROUP,\n    LPG_MARKET_TYPE,\n    COUNT(DISTINCT CUSTOMER_CODE) AS CUSTOMER_COUNT,\n    COUNT(DISTINCT SALES_TRANSACTION_ID) AS TRANSACTION_COUNT,\n    ROUND(SUM(SHIPPED_QUANTITY), 2) AS SHIPPED_QUANTITY,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LPG_SALES\nGROUP BY LPG_CUSTOMER_GROUP, LPG_MARKET_TYPE\nORDER BY SALES_VALUE DESC;"
+    }
+  ]
+}
+
+===== FILE: sem_lpg_sales\models\sem_lpg_sales\metadata.yml =====
+
+name: sem_lpg_sales
+description: LPG Sales Transactions is a view of LPG sales transaction and invoice-line
+  records. It includes product, customer, delivery, invoice references, transaction
+  dates, calendar attributes, organizational and location classifications, quantities,
+  weights, volumes, prices, and invoice amounts.
+properties:
+  description: LPG Sales Transactions
+table_reference:
+  schema: GeneralPurposeDB
+  table: SEM_LPG_SALES
+columns:
+- name: BUSINESS_LINE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Business Line
+    description: Business line classification associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_TRANSACTION_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales Transaction Identifier
+    description: Unique identifier for an LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(100)
+- name: SOURCE_SYSTEM_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Source System Identifier
+    description: Identifier of the source system from which the LPG sales transaction
+      record originated.
+    type_basis: from catalog dictionary type varchar(10)
+- name: INVOICE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Identifier
+    description: Unique identifier assigned to an LPG sales invoice.
+    type_basis: from catalog dictionary type varchar(16)
+- name: INVOICE_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Line Item Number
+    description: Identifier for a specific line item within an invoice, stored as
+      a variable-length text value of up to 6 characters.
+    type_basis: from catalog dictionary type varchar(6)
+- name: INVOICE_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Category
+    description: Code identifying the type of invoice associated with the LPG sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DELIVERY_ORDER_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery Order Identifier
+    description: Delivery order number associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(18)
+- name: DELIVERY_ORDER_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery Order Line Item Number
+    description: Identifier for the line item within a delivery order.
+    type_basis: from catalog dictionary type varchar(11)
+- name: INVOICE_DATE
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Issue Date
+    description: Date when the LPG sales invoice was issued.
+    type_basis: from catalog dictionary type date
+- name: CALENDAR_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Year
+    description: Calendar year of the LPG sales transaction or invoice date.
+    type_basis: from catalog dictionary type int(4)
+- name: CALENDAR_QUARTER
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Quarter
+    description: Calendar quarter in which the LPG sales transaction occurred, represented
+      as an integer from 1 to 4.
+    type_basis: from catalog dictionary type int(1)
+- name: CALENDAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Month
+    description: Numeric calendar month of the LPG sales transaction, typically represented
+      as 1 through 12.
+    type_basis: from catalog dictionary type int(2)
+- name: MONTH_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Month
+    description: Calendar month name associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(25)
+- name: YEAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Year-Month
+    description: Year and month of the LPG sales transaction in YYYYMM format.
+    type_basis: from catalog dictionary type int(6)
+- name: WEEK_OF_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Week
+    description: Calendar week number associated with the LPG sales transaction date.
+    type_basis: from catalog dictionary type int(2)
+- name: FISCAL_YEAR
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Fiscal Year
+    description: Fiscal year associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: IS_HOLIDAY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday Indicator
+    description: Indicates whether the LPG sales transaction date falls on a holiday.
+    type_basis: from catalog dictionary type varchar(1)
+- name: HOLIDAY_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday
+    description: Name of the holiday associated with the LPG sales transaction date,
+      when applicable.
+    type_basis: from catalog dictionary type varchar(100)
+- name: PRODUCT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Identifier
+    description: Code identifying the LPG product associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product
+    description: Name of the LPG product sold in the transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_GROUP_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Group Identifier
+    description: Code identifying the product group associated with the LPG sale.
+    type_basis: from catalog dictionary type varchar(9)
+- name: PRODUCT_GROUP_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Group
+    description: Name of the product group associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(60)
+- name: CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Identifier
+    description: Code identifying the customer associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(20)
+- name: CUSTOMER_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer
+    description: Name of the customer associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(35)
+- name: CUSTOMER_SHORT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Abbreviated Name
+    description: Short name of the customer associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: SOLD_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sold-To Customer Identifier
+    description: Identifier code for the customer to whom the LPG product was sold.
+    type_basis: from catalog dictionary type varchar(10)
+- name: SHIP_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Ship-To Customer Identifier
+    description: Code identifying the customer location to which the LPG sale was
+      shipped.
+    type_basis: from catalog dictionary type varchar(10)
+- name: CUSTOMER_SEGMENT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Segment Identifier
+    description: Code identifying the customer segment associated with the LPG sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(16)
+- name: LPG_CUSTOMER_GROUP
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - LPG Customer Group
+    description: Customer group classification associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: CUSTOMER_GROUP_2_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Second-Level Customer Group
+    description: Name of the second-level customer group associated with the LPG sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_GROUP_5_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Fifth-level customer group name
+    - Customer group level 5
+    description: Name of the fifth-level customer group classification associated
+      with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: LPG_MARKET_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - LPG market type
+    description: Market type classification for the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: LPG_MARKET_CLASS
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - LPG market classification
+    description: Market classification for the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_CITY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer city
+    description: City where the customer associated with the LPG sales transaction
+      is located.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SALES_AREA_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area code
+    description: Code identifying the sales area associated with an LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: SALES_AREA_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area name
+    description: Name of the sales area associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: REGIONAL_OFFICE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office code
+    description: Code identifying the regional office associated with the LPG sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: REGIONAL_OFFICE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office name
+    description: Name of the regional office associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: ZONE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Zone code
+    description: Code identifying the sales or distribution zone associated with the
+      LPG transaction.
+    type_basis: from catalog dictionary type varchar(3)
+- name: ZONE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Zone name
+    description: Name of the sales or distribution zone associated with the LPG transaction.
+    type_basis: from catalog dictionary type longtext
+- name: STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - State code
+    description: Two-character code identifying the state associated with the LPG
+      sales record.
+    type_basis: from catalog dictionary type varchar(2)
+- name: STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - State name
+    description: Name of the state associated with the LPG sales transaction, customer,
+      or distribution location.
+    type_basis: from catalog dictionary type varchar(25)
+- name: DISTRICT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales district code
+    description: Code identifying the sales district associated with the LPG transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DISTRICT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales district name
+    description: Name of the sales district associated with the LPG transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: SBU_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit code
+    description: Code identifying the strategic business unit associated with the
+      LPG sales transaction.
+    type_basis: from catalog dictionary type longtext
+- name: SBU_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit name
+    description: Name of the strategic business unit associated with the LPG sales
+      transaction.
+    type_basis: from catalog dictionary type longtext
+- name: DISTRIBUTION_CHANNEL_NM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Distribution channel name
+    description: Name of the distribution channel through which the LPG sale was made.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_DIVISION_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales division name
+    description: Name of the sales division associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: PLANT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant code
+    - Distribution facility code
+    description: Code identifying the plant or distribution facility associated with
+      the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: PLANT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant name
+    - Distribution facility name
+    description: Name of the plant or distribution facility associated with the LPG
+      sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: MRN_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Material reference number code
+    description: Material reference number code associated with the LPG sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: MRN_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - MRN reference name
+    description: Name associated with the MRN reference in the LPG sales record; the
+      exact meaning of MRN is not specified.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SHIPPED_QUANTITY
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Shipped quantity
+    description: Quantity of LPG shipped for the sales transaction; the unit of measure
+      is not specified.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: QUANTITY_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Quantity unit of measure
+    description: Unit of measure for the shipped sales quantity.
+    type_basis: from catalog dictionary type varchar(3)
+- name: NET_WEIGHT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Net weight
+    description: Net weight of LPG sold in the transaction, expressed as a decimal
+      quantity.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: WEIGHT_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Weight unit of measure
+    description: Unit of measure for the recorded product weight.
+    type_basis: from catalog dictionary type varchar(3)
+- name: SALES_VOLUME
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales volume
+    description: Sales volume of LPG recorded for the transaction, expressed as a
+      decimal quantity.
+    type_basis: from catalog dictionary type decimal(37,6)
+- name: VOLUME_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Volume unit of measure
+    description: Unit of measure for the recorded LPG sales volume.
+    type_basis: from catalog dictionary type varchar(3)
+- name: INVOICE_AMOUNT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice amount
+    description: Invoice amount for the LPG sales transaction.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Unit price
+    description: Unit price charged for the LPG product in the sales transaction,
+      expressed in the transaction currency per sales unit.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE_PER_MT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Unit selling price per metric ton
+    description: Unit selling price for LPG per metric ton.
+    type_basis: from catalog dictionary type decimal(39,10)
+
+
+===== FILE: sem_lubes_sales\instructions.txt =====
+
+Use `sem_lubes_sales` for questions about:
+
+- Lubes
+- Lubricants
+- Lubricating oil
+- Lube oil
+- Grease
+- Lubes SBU
+- Retail-channel Lubes
+- Lubricant product
+- Lubricant weight
+- Lubricant volume
+- Lubes customer
+
+## Business terminology
+
+- Lubes means lubricants.
+- Lube oil means lubricant oil.
+- Grease is a Lubes product category.
+- Dedicated Lubes means the dedicated Lubes SBU segment in `LUBES_SOURCE_SEGMENT`.
+- Retail Lubes or Retail-channel Lubes means lubricant transactions sold through the Retail channel.
+- Product means `PRODUCT_CODE` and `PRODUCT_NAME`.
+- Product group or Lubes category means `PRODUCT_GROUP_NAME`.
+- Customer means `CUSTOMER_CODE` and `CUSTOMER_NAME`.
+- Zone means `ZONE_NAME`.
+- Region or RO means `REGIONAL_OFFICE_NAME`.
+- Sales area means `SALES_AREA_NAME`.
+- Plant means `PLANT_NAME`.
+
+## Source-segment rules
+
+- Use `LUBES_SOURCE_SEGMENT` to distinguish dedicated Lubes SBU sales from Retail-channel lubricant sales.
+- Do not derive the source segment from `SBU_NAME`, product name or customer name when `LUBES_SOURCE_SEGMENT` is available.
+- When comparing dedicated Lubes and Retail-channel Lubes, group by `LUBES_SOURCE_SEGMENT`.
+- Treat legacy source segments separately unless the user explicitly requests consolidation.
+- When consolidating current and legacy segments, clearly identify the mapping used in the response.
+
+## Geography rules
+
+- State-wise sales means `SALES_STATE_NAME`.
+- Customer-state or customer-location questions mean `CUSTOMER_STATE_NAME`.
+- Never use `CUSTOMER_STATE_NAME` as the default state for general state-wise sales.
+- District means `DISTRICT_NAME`.
+- Zone means `ZONE_NAME`.
+- Region or RO means `REGIONAL_OFFICE_NAME`.
+- Sales area means `SALES_AREA_NAME`.
+
+## Metric rules
+
+- Sales, Lubes sales, lubricant sales, sales value, revenue, turnover and invoice value mean `SUM(INVOICE_AMOUNT)`.
+- For weight or tonnage questions, use `SUM(NET_WEIGHT)` and include `WEIGHT_UOM`.
+- Net weight is the preferred Lubes physical measure when the user asks for weight or tonnage.
+- Never combine different `WEIGHT_UOM` values.
+- Sales volume means `SUM(SALES_VOLUME)`.
+- Always return or group by `VOLUME_UOM` for volume questions.
+- Never combine different `VOLUME_UOM` values.
+- Shipped quantity means `SUM(SHIPPED_QUANTITY)`.
+- Always return or group by `QUANTITY_UOM`.
+- Invoice count means `COUNT(DISTINCT INVOICE_NUMBER)`.
+- Customer count means `COUNT(DISTINCT CUSTOMER_CODE)`.
+- Product count means `COUNT(DISTINCT PRODUCT_CODE)`.
+- Transaction count means `COUNT(*)`.
+
+## Tonnage rules
+
+- Do not label `NET_WEIGHT` as MT unless `WEIGHT_UOM` confirms metric tonnes.
+- If `WEIGHT_UOM` is KG and the user specifically asks for MT, calculate `SUM(NET_WEIGHT) / 1000`.
+- Label the converted result as `NET_WEIGHT_MT`.
+- If multiple weight units are present and a safe conversion is not defined, return separate totals by `WEIGHT_UOM`.
+
+## Price and realization rules
+
+- Never sum `UNIT_PRICE`.
+- Never sum `UNIT_PRICE_PER_MT`.
+- Do not use a simple average of `UNIT_PRICE` or `UNIT_PRICE_PER_MT`.
+- Weight-based average realization means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(NET_WEIGHT), 0)`.
+- Calculate weight-based realization only within one `WEIGHT_UOM`.
+- Volume-based average realization means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(SALES_VOLUME), 0)`.
+- Calculate volume-based realization only within one `VOLUME_UOM`.
+- Prefer weight-based realization for Lubes unless the user explicitly asks for volume-based realization.
+
+## Date rules
+
+- Use `INVOICE_DATE` as the default transaction date.
+- Financial year or FY means `FISCAL_YEAR`.
+- Group and sort monthly analysis by `YEAR_MONTH`.
+- For “latest financial year,” use the maximum available `FISCAL_YEAR` in `sem_lubes_sales`.
+- For “latest month,” use the maximum available `YEAR_MONTH` in the Lubes model.
+
+## Ranking rules
+
+- “Top Lubes customers” means ranking customers by sales value unless another metric is specified.
+- “Top lubricant products” means ranking products by sales value unless weight or volume is specified.
+- “Best-performing Lubes zone” means the zone with the highest sales value unless another measure is specified.
+- Apply `LIMIT 10` when the user requests top results without specifying a number.
+
+## Output rules
+
+- Round monetary figures, averages, ratios and percentages to two decimal places.
+- Always return `WEIGHT_UOM`, `VOLUME_UOM` or `QUANTITY_UOM` with physical measures.
+- Use aliases such as `LUBES_SALES_VALUE`, `NET_WEIGHT`, `NET_WEIGHT_MT`, `SALES_VOLUME` and `CUSTOMER_COUNT`.
+- Apply `LIMIT 100` to detailed listings unless the user specifies another limit.
+- Do not expose internal identifiers unless specifically requested.
+
+===== FILE: sem_lubes_sales\wren_project.yml =====
+
+schema_version: 5
+name: hpcl_sem_lubes_sales
+catalog: wren
+schema: GeneralPurposeDB
+data_source: mysql
+
+
+===== FILE: sem_lubes_sales\knowledge\example_queries.yml =====
+
+examples: []
+
+
+===== FILE: sem_lubes_sales\knowledge\query_defaults.yml =====
+
+defaults: {}
+
+
+===== FILE: sem_lubes_sales\knowledge\rules\sem_lubes_sales-query-rules.md =====
+
+# Lubricant Sales query rules
+
+> Draft generated by FluidAI from catalog metadata and optional DDL. Review and verify these statements with the data owner before production use.
+
+- Use INVOICE_DATE as the invoice date field; use the supplied calendar attributes only as associated date descriptors.
+- Use PRODUCT_CODE, PRODUCT_NAME, PRODUCT_GROUP_CODE, and PRODUCT_GROUP_NAME for product identification and grouping.
+- Use CUSTOMER_CODE, CUSTOMER_NAME, CUSTOMER_SHORT_NAME, SOLD_TO_CUSTOMER_CODE, SHIP_TO_CUSTOMER_CODE, CUSTOMER_GROUP, and CUSTOMER_GROUP_2_NAME for customer-related identification and grouping.
+- Use BUSINESS_LINE and LUBES_SOURCE_SEGMENT as sales transaction line classifications.
+- Use INVOICE_NUMBER and INVOICE_LINE_NUMBER to reference invoice and invoice-line records.
+- Use DELIVERY_ORDER_NUMBER and DELIVERY_ORDER_LINE_NUMBER to reference delivery orders and their line items.
+- Use SHIPPED_QUANTITY together with QUANTITY_UOM; do not present the quantity without its unit of measure.
+- Use NET_WEIGHT together with WEIGHT_UOM; do not present the weight without its unit of measure.
+- Use SALES_VOLUME together with VOLUME_UOM; do not present the volume without its unit of measure.
+- Use sales geography fields such as SALES_STATE_NAME and SALES_AREA_NAME for transaction sales geography, and CUSTOMER_STATE_NAME and CUSTOMER_CITY for customer geography.
+- Use code columns and corresponding name columns as separate attributes; do not substitute one for the other.
+- Treat INVOICE_AMOUNT and UNIT_PRICE as distinct decimal-valued fields and do not assume they share a currency or unit basis.
+- Use UNIT_PRICE_PER_MT as the unit price for a lubricant sales transaction line, expressed per metric ton.
+- Preserve UNIT_PRICE_PER_MT as decimal(39,10) when querying or presenting it.
+
+## Verify before production
+
+- Confirm the row grain and whether SALES_TRANSACTION_ID uniquely identifies rows.
+- Define joins among transaction, invoice, delivery-order, product, and customer references.
+- Specify default measures and aggregation behavior for numeric sales fields.
+- Confirm currencies and units for prices, invoice amounts, quantities, weights, and volumes.
+- Clarify date conventions, including fiscal-year definitions and the authoritative date for analysis.
+- Confirm data-quality handling, including nulls, duplicate references, and the IS_HOLIDAY flag values.
+- Row grain and the appropriate aggregation behavior are unspecified.
+- Join keys and supported joins to other entities are unspecified.
+- Currency for INVOICE_AMOUNT and UNIT_PRICE is unspecified.
+- Unit definitions, conversion rules, and comparability across UOM values are unspecified.
+- Date fields and date interpretation conventions are not provided in this column batch.
+- Default measures and default dimensions are unspecified.
+- Currency for UNIT_PRICE_PER_MT is unspecified.
+- Aggregation behavior for UNIT_PRICE_PER_MT is unspecified.
+- Row grain of the source table is unspecified.
+
+## Safe defaults
+
+- No default measure, value synonym, currency, unit conversion, or fiscal-calendar rule has been configured. Add only owner-approved rules.
+- Query only this project's semantic model and its listed columns.
+
+
+===== FILE: sem_lubes_sales\knowledge\sql\Lubes Sales queries.json =====
+
+{
+  "view_name": "SEM_LUBES_SALES",
+  "description": "Twenty natural-language Lubes Sales questions with ready-to-run MySQL queries, ordered from simple to complex.",
+  "assumptions": [
+    "YEAR_MONTH is stored in a chronologically sortable format such as YYYYMM or YYYY-MM.",
+    "INVOICE_AMOUNT represents net sales; returns or credit notes may appear as negative values.",
+    "SALES_TRANSACTION_ID may occur on multiple invoice lines, so transaction counts use COUNT(DISTINCT SALES_TRANSACTION_ID).",
+    "The previous fiscal year is identified as the second-highest available FISCAL_YEAR value."
+  ],
+  "queries": [
+    {
+      "id": 1,
+      "complexity": "simple",
+      "input_text": "What is the total Lubes sales value?",
+      "sql": "SELECT\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS TOTAL_SALES_VALUE\nFROM SEM_LUBES_SALES;"
+    },
+    {
+      "id": 2,
+      "complexity": "simple",
+      "input_text": "What is the total Lubes quantity shipped?",
+      "sql": "SELECT\n    ROUND(SUM(SHIPPED_QUANTITY), 2) AS TOTAL_SHIPPED_QUANTITY\nFROM SEM_LUBES_SALES;"
+    },
+    {
+      "id": 3,
+      "complexity": "simple",
+      "input_text": "What is the total Lubes sales volume?",
+      "sql": "SELECT\n    ROUND(SUM(SALES_VOLUME), 2) AS TOTAL_SALES_VOLUME\nFROM SEM_LUBES_SALES;"
+    },
+    {
+      "id": 4,
+      "complexity": "simple",
+      "input_text": "How many Lubes sales transactions are available?",
+      "sql": "SELECT\n    COUNT(DISTINCT SALES_TRANSACTION_ID) AS TOTAL_SALES_TRANSACTIONS\nFROM SEM_LUBES_SALES;"
+    },
+    {
+      "id": 5,
+      "complexity": "simple",
+      "input_text": "What is the Lubes sales value by fiscal year?",
+      "sql": "SELECT\n    FISCAL_YEAR,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nGROUP BY FISCAL_YEAR\nORDER BY FISCAL_YEAR;"
+    },
+    {
+      "id": 6,
+      "complexity": "intermediate",
+      "input_text": "What is the monthly Lubes sales value for the latest fiscal year?",
+      "sql": "SELECT\n    `YEAR_MONTH`,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nWHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES)\nGROUP BY `YEAR_MONTH`\nORDER BY `YEAR_MONTH`;"
+    },
+    {
+      "id": 7,
+      "complexity": "intermediate",
+      "input_text": "What is the quarterly Lubes sales value for the latest fiscal year?",
+      "sql": "SELECT\n    CALENDAR_QUARTER,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nWHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES)\nGROUP BY CALENDAR_QUARTER\nORDER BY CALENDAR_QUARTER;"
+    },
+    {
+      "id": 8,
+      "complexity": "intermediate",
+      "input_text": "What is the Lubes sales value by product group?",
+      "sql": "SELECT\n    PRODUCT_GROUP_CODE,\n    PRODUCT_GROUP_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nGROUP BY PRODUCT_GROUP_CODE, PRODUCT_GROUP_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 9,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 Lubes products by sales value?",
+      "sql": "SELECT\n    PRODUCT_CODE,\n    PRODUCT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nGROUP BY PRODUCT_CODE, PRODUCT_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 10,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 Lubes customers by sales value?",
+      "sql": "SELECT\n    CUSTOMER_CODE,\n    CUSTOMER_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nGROUP BY CUSTOMER_CODE, CUSTOMER_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 11,
+      "complexity": "intermediate",
+      "input_text": "What is the Lubes sales value by zone?",
+      "sql": "SELECT\n    ZONE_CODE,\n    ZONE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nGROUP BY ZONE_CODE, ZONE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 12,
+      "complexity": "intermediate",
+      "input_text": "What is the Lubes sales value by regional office?",
+      "sql": "SELECT\n    REGIONAL_OFFICE_CODE,\n    REGIONAL_OFFICE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nGROUP BY REGIONAL_OFFICE_CODE, REGIONAL_OFFICE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 13,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 districts for Lubes sales?",
+      "sql": "SELECT\n    DISTRICT_CODE,\n    DISTRICT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nGROUP BY DISTRICT_CODE, DISTRICT_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 14,
+      "complexity": "intermediate",
+      "input_text": "What is the Lubes sales value by plant?",
+      "sql": "SELECT\n    PLANT_CODE,\n    PLANT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nGROUP BY PLANT_CODE, PLANT_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 15,
+      "complexity": "advanced",
+      "input_text": "What is the average Lubes sales value per transaction by zone?",
+      "sql": "SELECT\n    ZONE_NAME,\n    COUNT(*) AS TRANSACTION_COUNT,\n    ROUND(AVG(TRANSACTION_VALUE), 2) AS AVERAGE_TRANSACTION_VALUE\nFROM (\n    SELECT ZONE_NAME, SALES_TRANSACTION_ID, SUM(INVOICE_AMOUNT) AS TRANSACTION_VALUE\n    FROM SEM_LUBES_SALES\n    GROUP BY ZONE_NAME, SALES_TRANSACTION_ID\n) AS TRANSACTION_SUMMARY\nGROUP BY ZONE_NAME\nORDER BY AVERAGE_TRANSACTION_VALUE DESC;"
+    },
+    {
+      "id": 16,
+      "complexity": "advanced",
+      "input_text": "What percentage of total Lubes sales comes from each zone?",
+      "sql": "SELECT\n    ZONE_CODE,\n    ZONE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE,\n    ROUND(100 * SUM(INVOICE_AMOUNT) / NULLIF((SELECT SUM(INVOICE_AMOUNT) FROM SEM_LUBES_SALES), 0), 2) AS SALES_CONTRIBUTION_PERCENT\nFROM SEM_LUBES_SALES\nGROUP BY ZONE_CODE, ZONE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 17,
+      "complexity": "advanced",
+      "input_text": "Which Lubes products recorded sales in the latest fiscal year but not in the previous fiscal year?",
+      "sql": "SELECT DISTINCT\n    C.PRODUCT_CODE,\n    C.PRODUCT_NAME\nFROM SEM_LUBES_SALES AS C\nWHERE C.FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES)\n  AND NOT EXISTS (\n      SELECT 1\n      FROM SEM_LUBES_SALES AS P\n      WHERE P.PRODUCT_CODE = C.PRODUCT_CODE\n        AND P.FISCAL_YEAR = (\n            SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES\n            WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES)\n        )\n  )\nORDER BY C.PRODUCT_NAME;"
+    },
+    {
+      "id": 18,
+      "complexity": "advanced",
+      "input_text": "How does the latest fiscal year's zone-wise Lubes sales compare with the previous fiscal year?",
+      "sql": "SELECT\n    C.ZONE_CODE,\n    C.ZONE_NAME,\n    ROUND(C.CURRENT_YEAR_SALES, 2) AS CURRENT_YEAR_SALES,\n    ROUND(COALESCE(P.PREVIOUS_YEAR_SALES, 0), 2) AS PREVIOUS_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES - COALESCE(P.PREVIOUS_YEAR_SALES, 0), 2) AS SALES_CHANGE,\n    ROUND(100 * (C.CURRENT_YEAR_SALES - COALESCE(P.PREVIOUS_YEAR_SALES, 0)) / NULLIF(P.PREVIOUS_YEAR_SALES, 0), 2) AS GROWTH_PERCENT\nFROM (\n    SELECT ZONE_CODE, ZONE_NAME, SUM(INVOICE_AMOUNT) AS CURRENT_YEAR_SALES\n    FROM SEM_LUBES_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES)\n    GROUP BY ZONE_CODE, ZONE_NAME\n) AS C\nLEFT JOIN (\n    SELECT ZONE_CODE, SUM(INVOICE_AMOUNT) AS PREVIOUS_YEAR_SALES\n    FROM SEM_LUBES_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES))\n    GROUP BY ZONE_CODE\n) AS P ON C.ZONE_CODE = P.ZONE_CODE\nORDER BY C.CURRENT_YEAR_SALES DESC;"
+    },
+    {
+      "id": 19,
+      "complexity": "advanced",
+      "input_text": "Which top 10 Lubes customers show the highest sales growth in the latest fiscal year compared with the previous fiscal year?",
+      "sql": "SELECT\n    C.CUSTOMER_CODE,\n    C.CUSTOMER_NAME,\n    ROUND(P.PREVIOUS_YEAR_SALES, 2) AS PREVIOUS_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES, 2) AS CURRENT_YEAR_SALES,\n    ROUND(C.CURRENT_YEAR_SALES - P.PREVIOUS_YEAR_SALES, 2) AS SALES_GROWTH_VALUE,\n    ROUND(100 * (C.CURRENT_YEAR_SALES - P.PREVIOUS_YEAR_SALES) / NULLIF(P.PREVIOUS_YEAR_SALES, 0), 2) AS SALES_GROWTH_PERCENT\nFROM (\n    SELECT CUSTOMER_CODE, CUSTOMER_NAME, SUM(INVOICE_AMOUNT) AS CURRENT_YEAR_SALES\n    FROM SEM_LUBES_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES)\n    GROUP BY CUSTOMER_CODE, CUSTOMER_NAME\n) AS C\nINNER JOIN (\n    SELECT CUSTOMER_CODE, SUM(INVOICE_AMOUNT) AS PREVIOUS_YEAR_SALES\n    FROM SEM_LUBES_SALES\n    WHERE FISCAL_YEAR = (SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES WHERE FISCAL_YEAR < (SELECT MAX(FISCAL_YEAR) FROM SEM_LUBES_SALES))\n    GROUP BY CUSTOMER_CODE\n) AS P ON C.CUSTOMER_CODE = P.CUSTOMER_CODE\nWHERE P.PREVIOUS_YEAR_SALES <> 0\nORDER BY SALES_GROWTH_PERCENT DESC\nLIMIT 10;"
+    },
+    {
+      "id": 20,
+      "complexity": "advanced",
+      "input_text": "How does Lubes sales performance vary by source segment?",
+      "sql": "SELECT\n    LUBES_SOURCE_SEGMENT,\n    COUNT(DISTINCT CUSTOMER_CODE) AS CUSTOMER_COUNT,\n    COUNT(DISTINCT SALES_TRANSACTION_ID) AS TRANSACTION_COUNT,\n    ROUND(SUM(SHIPPED_QUANTITY), 2) AS SHIPPED_QUANTITY,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_LUBES_SALES\nGROUP BY LUBES_SOURCE_SEGMENT\nORDER BY SALES_VALUE DESC;"
+    }
+  ]
+}
+
+===== FILE: sem_lubes_sales\models\sem_lubes_sales\metadata.yml =====
+
+name: sem_lubes_sales
+description: Lubricant Sales captures lubricant sales transaction and invoice-line
+  activity. It links products, customers, delivery and invoice references, sales classifications,
+  dates and calendar attributes, organizational and location dimensions, and sales-related
+  quantities, weights, volumes, prices, and invoice amounts.
+properties:
+  description: Lubricant Sales
+table_reference:
+  schema: GeneralPurposeDB
+  table: SEM_LUBES_SALES
+columns:
+- name: BUSINESS_LINE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Business Line
+    description: Business line classification for the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(21)
+- name: LUBES_SOURCE_SEGMENT
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Lubricant Source Segment
+    description: Source-segment classification for the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(27)
+- name: SALES_TRANSACTION_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales Transaction ID
+    description: Unique identifier for the lubricant sales transaction.
+    type_basis: from catalog dictionary type varchar(100)
+- name: SOURCE_SYSTEM_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Source System ID
+    description: Identifier of the originating source system for the sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(10)
+- name: INVOICE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Number
+    description: Unique reference number identifying the sales invoice associated
+      with the lubricant transaction line.
+    type_basis: from catalog dictionary type varchar(16)
+- name: INVOICE_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Line Number
+    description: Identifier for the line item within a sales invoice.
+    type_basis: from catalog dictionary type varchar(6)
+- name: INVOICE_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Type
+    description: Code identifying the type or category of invoice associated with
+      the sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DELIVERY_ORDER_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery Order Number
+    description: Delivery order reference number associated with the lubricant sales
+      transaction line.
+    type_basis: from catalog dictionary type varchar(18)
+- name: DELIVERY_ORDER_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery Order Line Number
+    description: Identifier for the specific line item within a delivery order.
+    type_basis: from catalog dictionary type varchar(11)
+- name: INVOICE_DATE
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Date
+    description: Date the lubricant sales transaction was invoiced.
+    type_basis: from catalog dictionary type date
+- name: CALENDAR_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Year
+    description: Calendar year associated with the lubricant sales transaction or
+      invoice date.
+    type_basis: from catalog dictionary type int(4)
+- name: CALENDAR_QUARTER
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Quarter
+    description: Calendar quarter associated with the invoice date, typically 1 through
+      4.
+    type_basis: from catalog dictionary type int(1)
+- name: CALENDAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Month
+    description: Numeric calendar month of the invoice date, typically ranging from
+      1 for January through 12 for December.
+    type_basis: from catalog dictionary type int(2)
+- name: MONTH_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Month Name
+    description: Name of the calendar month associated with the invoice date.
+    type_basis: from catalog dictionary type varchar(25)
+- name: YEAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Year and Month
+    description: Calendar year and month associated with the transaction invoice date,
+      represented as YYYYMM.
+    type_basis: from catalog dictionary type int(6)
+- name: WEEK_OF_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Week of Year
+    description: Calendar week number associated with the invoice date.
+    type_basis: from catalog dictionary type int(2)
+- name: FISCAL_YEAR
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Fiscal Year
+    description: Fiscal year associated with the lubricant sales transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: IS_HOLIDAY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday Indicator
+    description: Indicates whether the invoice date is a holiday, using a one-character
+      flag.
+    type_basis: from catalog dictionary type varchar(1)
+- name: HOLIDAY_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday Name
+    description: Name of the holiday associated with the invoice date, if applicable.
+    type_basis: from catalog dictionary type varchar(100)
+- name: PRODUCT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Code
+    description: Code identifying the lubricant product associated with the sales
+      transaction line.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Name
+    description: Name of the lubricant product associated with the sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_GROUP_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Group Code
+    description: Code identifying the lubricant product group.
+    type_basis: from catalog dictionary type varchar(9)
+- name: PRODUCT_GROUP_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Group Name
+    description: Name of the product group associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(60)
+- name: CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Code
+    description: Code identifying the customer associated with the lubricant sales
+      transaction line.
+    type_basis: from catalog dictionary type varchar(20)
+- name: CUSTOMER_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Name
+    description: Name of the customer associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(35)
+- name: CUSTOMER_SHORT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Short Customer Name
+    description: Abbreviated name of the customer associated with the lubricant sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: SOLD_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sold-To Customer Code
+    description: Code identifying the customer to whom the lubricant sale was sold.
+    type_basis: from catalog dictionary type varchar(10)
+- name: SHIP_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Ship-To Customer Code
+    description: Code identifying the customer location where the lubricant shipment
+      is delivered.
+    type_basis: from catalog dictionary type varchar(10)
+- name: CUSTOMER_GROUP
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Group
+    description: Customer group classification for the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(16)
+- name: CUSTOMER_GROUP_2_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Second-Level Customer Group Name
+    description: Name of the second-level customer grouping associated with the sales
+      transaction line.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_GROUP_5_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Level 5 customer group name
+    description: Name of the level 5 customer group associated with the sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_CITY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer city
+    description: City of the customer associated with the lubricant sales transaction.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SALES_AREA_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area identifier
+    description: Code identifying the sales area associated with the lubricant sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: SALES_AREA_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area
+    description: Name of the sales area associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(30)
+- name: REGIONAL_OFFICE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office identifier
+    description: Code identifying the regional office associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: REGIONAL_OFFICE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office
+    description: Name of the regional office associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(30)
+- name: ZONE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales zone identifier
+    description: Code identifying the sales zone associated with the transaction line.
+    type_basis: from catalog dictionary type varchar(3)
+- name: ZONE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales zone
+    description: Name of the sales zone associated with the transaction line.
+    type_basis: from catalog dictionary type longtext
+- name: SALES_STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Transaction state code
+    description: Two-character code identifying the state associated with the sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(2)
+- name: SALES_STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Transaction state
+    description: State name associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(25)
+- name: CUSTOMER_STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer state identifier
+    description: Two-character code identifying the customer's state.
+    type_basis: from catalog dictionary type varchar(2)
+- name: CUSTOMER_STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer state
+    description: Name of the state associated with the customer.
+    type_basis: from catalog dictionary type varchar(25)
+- name: DISTRICT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - District identifier
+    description: Code identifying the district associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DISTRICT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - District
+    description: Name of the district associated with the sales transaction line.
+    type_basis: from catalog dictionary type varchar(50)
+- name: SBU_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit identifier
+    description: Code identifying the strategic business unit associated with the
+      lubricant sales transaction line.
+    type_basis: from catalog dictionary type varchar(4)
+- name: SBU_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit
+    description: Name of the strategic business unit associated with the lubricant
+      sales transaction line.
+    type_basis: from catalog dictionary type varchar(30)
+- name: DISTRIBUTION_CHANNEL_NM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Distribution channel
+    description: Name of the distribution channel associated with the lubricant sales
+      transaction line.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_DIVISION_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales division
+    description: Name of the sales division associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(21)
+- name: PLANT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant identifier
+    description: Code identifying the plant associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(30)
+- name: PLANT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant
+    description: Name of the plant associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(40)
+- name: MRN_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms: []
+    description: Code identifying the MRN associated with the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(21)
+- name: MRN_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms: []
+    description: Name associated with the MRN attribute for the lubricant sales transaction
+      line.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SHIPPED_QUANTITY
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Quantity shipped
+    description: Quantity of lubricant product shipped for the sales transaction line,
+      expressed in the associated quantity unit of measure.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: QUANTITY_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Quantity unit
+    description: Unit of measure for the shipped quantity.
+    type_basis: from catalog dictionary type varchar(3)
+- name: NET_WEIGHT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product net weight
+    description: Net weight of the lubricant quantity on the sales transaction line,
+      expressed in the associated weight unit of measure.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: WEIGHT_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Weight unit
+    description: Unit of measure for the shipped weight or net weight.
+    type_basis: from catalog dictionary type varchar(3)
+- name: SALES_VOLUME
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales volume
+    description: Sales volume for the lubricant sales transaction line.
+    type_basis: from catalog dictionary type decimal(37,6)
+- name: VOLUME_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Volume unit
+    description: Unit of measure for the reported sales volume.
+    type_basis: from catalog dictionary type varchar(3)
+- name: INVOICE_AMOUNT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice value
+    description: Invoice amount for the sales transaction line, recorded as a decimal
+      value with four decimal places.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Selling price per unit
+    description: Unit selling price for the lubricant sales transaction line.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE_PER_MT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - unit price per metric ton
+    description: Unit price for the lubricant sales transaction line expressed per
+      metric ton.
+    type_basis: from catalog dictionary type decimal(39,10)
+
+
+===== FILE: sem_retail_sales\instructions.txt =====
+
+Use `sem_retail_sales` for questions about:
+
+- Retail Sales
+- Petrol
+- Motor Spirit
+- MS
+- Diesel
+- High Speed Diesel
+- HSD
+- PoWer
+- Turbojet
+- Retail outlet
+- Dealer
+- Retail regional office
+- Retail sales area
+
+## Business terminology
+
+- Petrol means MS or Motor Spirit.
+- Diesel means HSD or High Speed Diesel.
+- Dealer and retail outlet normally mean `CUSTOMER_CODE` and `CUSTOMER_NAME`.
+- Product means `PRODUCT_CODE` and `PRODUCT_NAME`.
+- Product group means `PRODUCT_GROUP_NAME`.
+- Fuel type or product category means `PRODUCT_CATEGORY`.
+- Zone means `ZONE_NAME`.
+- Region or RO means `REGIONAL_OFFICE_NAME`.
+- Sales area means `SALES_AREA_NAME`.
+- State means `STATE_NAME`.
+- District means `DISTRICT_NAME`.
+- Plant means `PLANT_NAME`.
+- MRN means `MRN_NAME`.
+
+## Metric rules
+
+- Sales, Retail sales, sales value, revenue, turnover, invoice value and sales amount mean `SUM(INVOICE_AMOUNT)`.
+- Sales volume means `SUM(SALES_VOLUME)`.
+- Always return or group by `VOLUME_UOM` when calculating sales volume.
+- Never combine different `VOLUME_UOM` values in one total.
+- Shipped quantity means `SUM(SHIPPED_QUANTITY)`.
+- Always return or group by `QUANTITY_UOM` when calculating shipped quantity.
+- Net weight means `SUM(NET_WEIGHT)`.
+- Always return or group by `WEIGHT_UOM` when calculating net weight.
+- Invoice count means `COUNT(DISTINCT INVOICE_NUMBER)`.
+- Customer count, dealer count and outlet count mean `COUNT(DISTINCT CUSTOMER_CODE)`.
+- Product count means `COUNT(DISTINCT PRODUCT_CODE)`.
+- Transaction count means `COUNT(*)`.
+
+## Price rules
+
+- Never sum `UNIT_PRICE`.
+- Never sum `UNIT_PRICE_PER_MT`.
+- Do not use a simple average of `UNIT_PRICE` or `UNIT_PRICE_PER_MT`.
+- Average realization by volume means `SUM(INVOICE_AMOUNT) / NULLIF(SUM(SALES_VOLUME), 0)`.
+- Calculate average realization only within one `VOLUME_UOM`.
+
+## Date rules
+
+- Use `INVOICE_DATE` as the default date.
+- Financial year or FY means `FISCAL_YEAR`.
+- Month-wise analysis should group and sort by `YEAR_MONTH`.
+- Use `MONTH_NAME` only as a display field because month names alone do not sort chronologically.
+- For “latest financial year,” use the maximum available `FISCAL_YEAR` in `sem_retail_sales`.
+- For “latest month,” use the maximum available `YEAR_MONTH`, not the current system month, unless the user explicitly requests the current calendar month.
+
+## Ranking rules
+
+- “Top products” means ranking by sales value unless the user requests volume, quantity or weight.
+- “Top customers,” “top dealers” or “top outlets” means ranking by `SUM(INVOICE_AMOUNT)` unless another metric is specified.
+- “Best-performing zone” means the zone with the highest sales value unless the user specifies volume, growth or another measure.
+- Apply `LIMIT 10` when the user asks for top results without specifying a number.
+
+## Output rules
+
+- Round monetary values, averages, ratios and percentages to two decimal places.
+- Include the relevant UOM with every volume, quantity or weight result.
+- Use clear business aliases such as `SALES_VALUE`, `SALES_VOLUME`, `INVOICE_COUNT` and `CUSTOMER_COUNT`.
+- Apply `LIMIT 100` to detailed transaction listings unless the user specifies another limit.
+- Do not expose internal identifiers such as `SALES_TRANSACTION_ID` or `SOURCE_SYSTEM_ID` unless specifically requested.
+
+===== FILE: sem_retail_sales\wren_project.yml =====
+
+schema_version: 5
+name: hpcl_sem_retail_sales
+catalog: wren
+schema: GeneralPurposeDB
+data_source: mysql
+
+
+===== FILE: sem_retail_sales\knowledge\example_queries.yml =====
+
+examples: []
+
+
+===== FILE: sem_retail_sales\knowledge\query_defaults.yml =====
+
+defaults: {}
+
+
+===== FILE: sem_retail_sales\knowledge\rules\sem_retail_sales-query-rules.md =====
+
+# Retail Sales Transactions query rules
+
+> Draft generated by FluidAI from catalog metadata and optional DDL. Review and verify these statements with the data owner before production use.
+
+- Use SALES_TRANSACTION_ID as the unique identifier for a retail sales transaction.
+- Use INVOICE_DATE for the date on which the sales invoice was issued.
+- Use CALENDAR_YEAR, CALENDAR_QUARTER, CALENDAR_MONTH, MONTH_NAME, YEAR_MONTH, and WEEK_OF_YEAR as the provided calendar attributes; CALENDAR_QUARTER ranges from 1 to 4, CALENDAR_MONTH from 1 to 12, and YEAR_MONTH is encoded as YYYYMM.
+- Use INVOICE_NUMBER and INVOICE_LINE_NUMBER as invoice references and line identifiers; use DELIVERY_ORDER_NUMBER and DELIVERY_ORDER_LINE_NUMBER as delivery references and line identifiers.
+- Use PRODUCT_CODE, PRODUCT_NAME, PRODUCT_GROUP_CODE, PRODUCT_GROUP_NAME, and PRODUCT_CATEGORY as product attributes.
+- Use CUSTOMER_CODE, CUSTOMER_NAME, CUSTOMER_SHORT_NAME, SOLD_TO_CUSTOMER_CODE, SHIP_TO_CUSTOMER_CODE, CUSTOMER_GROUP, and CUSTOMER_GROUP_2_NAME as customer-related attributes.
+- Use SHIPPED_QUANTITY with QUANTITY_UOM to identify the applicable quantity unit.
+- Use NET_WEIGHT with WEIGHT_UOM to identify the applicable weight unit.
+- Use SALES_VOLUME with VOLUME_UOM to identify the applicable volume unit.
+- Use the provided code and name columns as attributes for customer, market, organizational, plant, and location classifications.
+- Treat INVOICE_AMOUNT and UNIT_PRICE as decimal measures; do not assume a currency.
+- Treat MRN_CODE as nullable and do not assign it a business meaning beyond its catalog description.
+- Use UNIT_PRICE_PER_MT for unit price per metric ton.
+- Do not interpret UNIT_PRICE_PER_MT as invoice amount.
+- Do not assign a currency to UNIT_PRICE_PER_MT.
+
+## Verify before production
+
+- Confirm the column mappings for shipped quantity, weight, volume, invoice amount, and unit price measures.
+- Confirm whether any joins to other models or tables are supported and which keys should be used.
+- Confirm the encoding and allowed values for IS_HOLIDAY.
+- Confirm date conventions for fiscal year and calendar week analysis.
+- Confirm whether any columns require privacy or access controls.
+- Confirm whether a default measure or aggregation should be configured.
+- Confirm row grain and whether transaction records have a unique identifier.
+- Define aggregation behavior and default measures for numeric fields.
+- Confirm the currency for INVOICE_AMOUNT and UNIT_PRICE.
+- Confirm the unit represented by SALES_VOLUME and VOLUME_UOM.
+- Clarify whether values may be aggregated across differing units of measure.
+- Clarify the business meaning and intended use of MRN_CODE.
+- Currency for UNIT_PRICE_PER_MT is unspecified.
+
+## Safe defaults
+
+- No default measure, value synonym, currency, unit conversion, or fiscal-calendar rule has been configured. Add only owner-approved rules.
+- Query only this project's semantic model and its listed columns.
+
+
+===== FILE: sem_retail_sales\knowledge\sql\Retail Sales queries.json =====
+
+{
+  "view_name": "SEM_RETAIL_SALES",
+  "description": "Twenty natural-language Retail Sales questions with ready-to-run MySQL queries, ordered from simple to complex.",
+  "assumptions": [
+    "YEAR_MONTH is stored in a chronologically sortable format such as YYYYMM or YYYY-MM.",
+    "INVOICE_AMOUNT represents net sales; returns or credit notes may appear as negative values.",
+    "SALES_TRANSACTION_ID may occur on multiple invoice lines, so transaction counts use COUNT(DISTINCT SALES_TRANSACTION_ID)."
+  ],
+  "queries": [
+    {
+      "id": 1,
+      "complexity": "simple",
+      "input_text": "What is the total Retail sales value?",
+      "sql": "SELECT\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS TOTAL_SALES_VALUE\nFROM SEM_RETAIL_SALES;"
+    },
+    {
+      "id": 2,
+      "complexity": "simple",
+      "input_text": "What is the total quantity shipped?",
+      "sql": "SELECT\n    ROUND(SUM(SHIPPED_QUANTITY), 2) AS TOTAL_SHIPPED_QUANTITY\nFROM SEM_RETAIL_SALES;"
+    },
+    {
+      "id": 3,
+      "complexity": "simple",
+      "input_text": "What is the total sales volume?",
+      "sql": "SELECT\n    ROUND(SUM(SALES_VOLUME), 2) AS TOTAL_SALES_VOLUME\nFROM SEM_RETAIL_SALES;"
+    },
+    {
+      "id": 4,
+      "complexity": "simple",
+      "input_text": "How many Retail sales transactions are available?",
+      "sql": "SELECT\n    COUNT(DISTINCT SALES_TRANSACTION_ID) AS TOTAL_SALES_TRANSACTIONS\nFROM SEM_RETAIL_SALES;"
+    },
+    {
+      "id": 5,
+      "complexity": "simple",
+      "input_text": "What is the Retail sales value by fiscal year?",
+      "sql": "SELECT\n    FISCAL_YEAR,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nGROUP BY FISCAL_YEAR\nORDER BY FISCAL_YEAR;"
+    },
+    {
+      "id": 6,
+      "complexity": "intermediate",
+      "input_text": "What is the monthly sales value for the latest fiscal year?",
+      "sql": "SELECT\n    `YEAR_MONTH`,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nWHERE FISCAL_YEAR = (\n    SELECT MAX(FISCAL_YEAR)\n    FROM SEM_RETAIL_SALES\n)\nGROUP BY `YEAR_MONTH`\nORDER BY `YEAR_MONTH`;"
+    },
+    {
+      "id": 7,
+      "complexity": "intermediate",
+      "input_text": "What is the quarterly sales value for the latest fiscal year?",
+      "sql": "SELECT\n    CALENDAR_QUARTER,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nWHERE FISCAL_YEAR = (\n    SELECT MAX(FISCAL_YEAR)\n    FROM SEM_RETAIL_SALES\n)\nGROUP BY CALENDAR_QUARTER\nORDER BY CALENDAR_QUARTER;"
+    },
+    {
+      "id": 8,
+      "complexity": "intermediate",
+      "input_text": "What is the sales value by product category?",
+      "sql": "SELECT\n    PRODUCT_CATEGORY,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nGROUP BY PRODUCT_CATEGORY\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 9,
+      "complexity": "intermediate",
+      "input_text": "What is the sales value by product group?",
+      "sql": "SELECT\n    PRODUCT_GROUP_CODE,\n    PRODUCT_GROUP_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nGROUP BY PRODUCT_GROUP_CODE, PRODUCT_GROUP_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 10,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 products by sales value?",
+      "sql": "SELECT\n    PRODUCT_CODE,\n    PRODUCT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nGROUP BY PRODUCT_CODE, PRODUCT_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 11,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 customers by sales value?",
+      "sql": "SELECT\n    CUSTOMER_CODE,\n    CUSTOMER_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nGROUP BY CUSTOMER_CODE, CUSTOMER_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 12,
+      "complexity": "intermediate",
+      "input_text": "What is the sales value by state?",
+      "sql": "SELECT\n    STATE_CODE,\n    STATE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nGROUP BY STATE_CODE, STATE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 13,
+      "complexity": "intermediate",
+      "input_text": "What are the top 10 districts by sales value?",
+      "sql": "SELECT\n    STATE_NAME,\n    DISTRICT_CODE,\n    DISTRICT_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nGROUP BY STATE_NAME, DISTRICT_CODE, DISTRICT_NAME\nORDER BY SALES_VALUE DESC\nLIMIT 10;"
+    },
+    {
+      "id": 14,
+      "complexity": "intermediate",
+      "input_text": "What is the sales value by zone and regional office?",
+      "sql": "SELECT\n    ZONE_CODE,\n    ZONE_NAME,\n    REGIONAL_OFFICE_CODE,\n    REGIONAL_OFFICE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nGROUP BY ZONE_CODE, ZONE_NAME, REGIONAL_OFFICE_CODE, REGIONAL_OFFICE_NAME\nORDER BY ZONE_NAME, SALES_VALUE DESC;"
+    },
+    {
+      "id": 15,
+      "complexity": "intermediate",
+      "input_text": "What is the sales performance by outlet format?",
+      "sql": "SELECT\n    OUTLET_FORMAT,\n    COUNT(DISTINCT CUSTOMER_CODE) AS CUSTOMER_COUNT,\n    COUNT(DISTINCT SALES_TRANSACTION_ID) AS TRANSACTION_COUNT,\n    ROUND(SUM(SHIPPED_QUANTITY), 2) AS SHIPPED_QUANTITY,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE\nFROM SEM_RETAIL_SALES\nGROUP BY OUTLET_FORMAT\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 16,
+      "complexity": "advanced",
+      "input_text": "What is the average sales value per transaction by state?",
+      "sql": "SELECT\n    STATE_NAME,\n    COUNT(*) AS TRANSACTION_COUNT,\n    ROUND(AVG(TRANSACTION_VALUE), 2) AS AVERAGE_TRANSACTION_VALUE\nFROM (\n    SELECT\n        STATE_NAME,\n        SALES_TRANSACTION_ID,\n        SUM(INVOICE_AMOUNT) AS TRANSACTION_VALUE\n    FROM SEM_RETAIL_SALES\n    GROUP BY STATE_NAME, SALES_TRANSACTION_ID\n) AS TRANSACTION_SUMMARY\nGROUP BY STATE_NAME\nORDER BY AVERAGE_TRANSACTION_VALUE DESC;"
+    },
+    {
+      "id": 17,
+      "complexity": "advanced",
+      "input_text": "What percentage of total Retail sales comes from each zone?",
+      "sql": "SELECT\n    ZONE_CODE,\n    ZONE_NAME,\n    ROUND(SUM(INVOICE_AMOUNT), 2) AS SALES_VALUE,\n    ROUND(\n        100 * SUM(INVOICE_AMOUNT) /\n        NULLIF((SELECT SUM(INVOICE_AMOUNT) FROM SEM_RETAIL_SALES), 0),\n        2\n    ) AS SALES_CONTRIBUTION_PERCENT\nFROM SEM_RETAIL_SALES\nGROUP BY ZONE_CODE, ZONE_NAME\nORDER BY SALES_VALUE DESC;"
+    },
+    {
+      "id": 18,
+      "complexity": "advanced",
+      "input_text": "Which products recorded sales in the latest fiscal year but not in the previous fiscal year?",
+      "sql": "SELECT DISTINCT\n    CURRENT_YEAR.PRODUCT_CODE,\n    CURRENT_YEAR.PRODUCT_NAME\nFROM SEM_RETAIL_SALES AS CURRENT_YEAR\nWHERE CURRENT_YEAR.FISCAL_YEAR = (\n    SELECT MAX(FISCAL_YEAR)\n    FROM SEM_RETAIL_SALES\n)\nAND NOT EXISTS (\n    SELECT 1\n    FROM SEM_RETAIL_SALES AS PREVIOUS_YEAR\n    WHERE PREVIOUS_YEAR.PRODUCT_CODE = CURRENT_YEAR.PRODUCT_CODE\n      AND PREVIOUS_YEAR.FISCAL_YEAR = (\n          SELECT MAX(FISCAL_YEAR)\n          FROM SEM_RETAIL_SALES\n          WHERE FISCAL_YEAR < (\n              SELECT MAX(FISCAL_YEAR)\n              FROM SEM_RETAIL_SALES\n          )\n      )\n)\nORDER BY CURRENT_YEAR.PRODUCT_NAME;"
+    },
+    {
+      "id": 19,
+      "complexity": "advanced",
+      "input_text": "How does the latest fiscal year's state-wise sales compare with the previous fiscal year?",
+      "sql": "SELECT\n    CURRENT_SALES.STATE_CODE,\n    CURRENT_SALES.STATE_NAME,\n    ROUND(CURRENT_SALES.CURRENT_YEAR_SALES, 2) AS CURRENT_YEAR_SALES,\n    ROUND(COALESCE(PREVIOUS_SALES.PREVIOUS_YEAR_SALES, 0), 2) AS PREVIOUS_YEAR_SALES,\n    ROUND(\n        CURRENT_SALES.CURRENT_YEAR_SALES -\n        COALESCE(PREVIOUS_SALES.PREVIOUS_YEAR_SALES, 0),\n        2\n    ) AS SALES_CHANGE,\n    ROUND(\n        100 * (\n            CURRENT_SALES.CURRENT_YEAR_SALES -\n            COALESCE(PREVIOUS_SALES.PREVIOUS_YEAR_SALES, 0)\n        ) / NULLIF(PREVIOUS_SALES.PREVIOUS_YEAR_SALES, 0),\n        2\n    ) AS GROWTH_PERCENT\nFROM (\n    SELECT\n        STATE_CODE,\n        STATE_NAME,\n        SUM(INVOICE_AMOUNT) AS CURRENT_YEAR_SALES\n    FROM SEM_RETAIL_SALES\n    WHERE FISCAL_YEAR = (\n        SELECT MAX(FISCAL_YEAR)\n        FROM SEM_RETAIL_SALES\n    )\n    GROUP BY STATE_CODE, STATE_NAME\n) AS CURRENT_SALES\nLEFT JOIN (\n    SELECT\n        STATE_CODE,\n        SUM(INVOICE_AMOUNT) AS PREVIOUS_YEAR_SALES\n    FROM SEM_RETAIL_SALES\n    WHERE FISCAL_YEAR = (\n        SELECT MAX(FISCAL_YEAR)\n        FROM SEM_RETAIL_SALES\n        WHERE FISCAL_YEAR < (\n            SELECT MAX(FISCAL_YEAR)\n            FROM SEM_RETAIL_SALES\n        )\n    )\n    GROUP BY STATE_CODE\n) AS PREVIOUS_SALES\n    ON CURRENT_SALES.STATE_CODE = PREVIOUS_SALES.STATE_CODE\nORDER BY CURRENT_SALES.CURRENT_YEAR_SALES DESC;"
+    },
+    {
+      "id": 20,
+      "complexity": "advanced",
+      "input_text": "Which top 10 customers show the highest sales growth in the latest fiscal year compared with the previous fiscal year?",
+      "sql": "SELECT\n    CURRENT_SALES.CUSTOMER_CODE,\n    CURRENT_SALES.CUSTOMER_NAME,\n    ROUND(PREVIOUS_SALES.PREVIOUS_YEAR_SALES, 2) AS PREVIOUS_YEAR_SALES,\n    ROUND(CURRENT_SALES.CURRENT_YEAR_SALES, 2) AS CURRENT_YEAR_SALES,\n    ROUND(\n        CURRENT_SALES.CURRENT_YEAR_SALES -\n        PREVIOUS_SALES.PREVIOUS_YEAR_SALES,\n        2\n    ) AS SALES_GROWTH_VALUE,\n    ROUND(\n        100 * (\n            CURRENT_SALES.CURRENT_YEAR_SALES -\n            PREVIOUS_SALES.PREVIOUS_YEAR_SALES\n        ) / NULLIF(PREVIOUS_SALES.PREVIOUS_YEAR_SALES, 0),\n        2\n    ) AS SALES_GROWTH_PERCENT\nFROM (\n    SELECT\n        CUSTOMER_CODE,\n        CUSTOMER_NAME,\n        SUM(INVOICE_AMOUNT) AS CURRENT_YEAR_SALES\n    FROM SEM_RETAIL_SALES\n    WHERE FISCAL_YEAR = (\n        SELECT MAX(FISCAL_YEAR)\n        FROM SEM_RETAIL_SALES\n    )\n    GROUP BY CUSTOMER_CODE, CUSTOMER_NAME\n) AS CURRENT_SALES\nINNER JOIN (\n    SELECT\n        CUSTOMER_CODE,\n        SUM(INVOICE_AMOUNT) AS PREVIOUS_YEAR_SALES\n    FROM SEM_RETAIL_SALES\n    WHERE FISCAL_YEAR = (\n        SELECT MAX(FISCAL_YEAR)\n        FROM SEM_RETAIL_SALES\n        WHERE FISCAL_YEAR < (\n            SELECT MAX(FISCAL_YEAR)\n            FROM SEM_RETAIL_SALES\n        )\n    )\n    GROUP BY CUSTOMER_CODE\n) AS PREVIOUS_SALES\n    ON CURRENT_SALES.CUSTOMER_CODE = PREVIOUS_SALES.CUSTOMER_CODE\nWHERE PREVIOUS_SALES.PREVIOUS_YEAR_SALES <> 0\nORDER BY SALES_GROWTH_PERCENT DESC\nLIMIT 10;"
+    }
+  ]
+}
+
+
+===== FILE: sem_retail_sales\models\sem_retail_sales\metadata.yml =====
+
+name: sem_retail_sales
+description: Retail Sales Transactions provides transaction-level retail sales records
+  with invoice and delivery references, dates, product and customer attributes, organizational
+  and location hierarchies, and sales-related measures. Calendar and holiday fields
+  support time-based analysis of sales activity.
+properties:
+  description: Retail Sales Transactions
+table_reference:
+  schema: GeneralPurposeDB
+  table: SEM_RETAIL_SALES
+columns:
+- name: BUSINESS_LINE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Business Classification
+    description: Business line classification associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_TRANSACTION_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales Transaction Identifier
+    description: Unique identifier for a retail sales transaction.
+    type_basis: from catalog dictionary type varchar(100)
+- name: SOURCE_SYSTEM_ID
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Source System Identifier
+    description: Identifier for the upstream source system from which the retail sales
+      record originated.
+    type_basis: from catalog dictionary type varchar(10)
+- name: INVOICE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Reference Number
+    description: Reference number identifying the sales invoice associated with the
+      retail transaction.
+    type_basis: from catalog dictionary type varchar(16)
+- name: INVOICE_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Line Identifier
+    description: Identifier for the individual line item within an invoice.
+    type_basis: from catalog dictionary type varchar(6)
+- name: INVOICE_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Classification
+    description: Code identifying the invoice type associated with the retail sales
+      transaction; up to 4 characters and may be null.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DELIVERY_ORDER_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery Order Reference Number
+    description: Reference number identifying the delivery order associated with the
+      retail sales transaction.
+    type_basis: from catalog dictionary type varchar(18)
+- name: DELIVERY_ORDER_LINE_NUMBER
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Delivery Order Line Identifier
+    description: Line number identifying the specific item line within a delivery
+      order.
+    type_basis: from catalog dictionary type varchar(11)
+- name: INVOICE_DATE
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice Issue Date
+    description: Date on which the sales invoice was issued for the retail sales transaction.
+    type_basis: from catalog dictionary type date
+- name: CALENDAR_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Year
+    description: Calendar year associated with the retail sales transaction.
+    type_basis: from catalog dictionary type int(4)
+- name: CALENDAR_QUARTER
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Quarter
+    description: Calendar quarter of the sales transaction, represented as an integer
+      from 1 to 4.
+    type_basis: from catalog dictionary type int(1)
+- name: CALENDAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Month
+    description: Numeric calendar month of the sales transaction, represented as a
+      value from 1 through 12.
+    type_basis: from catalog dictionary type int(2)
+- name: MONTH_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Month
+    description: Name of the calendar month associated with the retail sales transaction
+      date.
+    type_basis: from catalog dictionary type varchar(25)
+- name: YEAR_MONTH
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Year and Month
+    description: Calendar year and month of the retail sales transaction, encoded
+      as YYYYMM.
+    type_basis: from catalog dictionary type int(6)
+- name: WEEK_OF_YEAR
+  type: INTEGER
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Calendar Week
+    description: Calendar week number (1–53) associated with the sales transaction.
+    type_basis: from catalog dictionary type int(2)
+- name: FISCAL_YEAR
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Fiscal Year
+    description: Fiscal year associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: IS_HOLIDAY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday Indicator
+    description: One-character indicator showing whether the sales transaction date
+      falls on a holiday.
+    type_basis: from catalog dictionary type varchar(1)
+- name: HOLIDAY_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Holiday
+    description: Name of the holiday associated with the invoice date, when applicable;
+      otherwise null.
+    type_basis: from catalog dictionary type varchar(100)
+- name: PRODUCT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Identifier
+    description: Code identifying the product associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product
+    description: Name of the product associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: PRODUCT_GROUP_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Group Identifier
+    description: Code identifying the product group associated with the retail sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(9)
+- name: PRODUCT_GROUP_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Group
+    description: Name of the product group associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(60)
+- name: PRODUCT_CATEGORY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product Classification
+    description: Category of the product sold in the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(60)
+- name: CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Identifier
+    description: Code identifying the customer associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(20)
+- name: CUSTOMER_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer
+    description: Name of the customer associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(35)
+- name: CUSTOMER_SHORT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Short Customer Name
+    description: Short name identifying the customer associated with the retail sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: SOLD_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sold-To Customer Identifier
+    description: Code identifying the customer to whom the sale was made.
+    type_basis: from catalog dictionary type varchar(10)
+- name: SHIP_TO_CUSTOMER_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Ship-To Customer Identifier
+    description: Code identifying the customer to whom the sales shipment is delivered.
+    type_basis: from catalog dictionary type varchar(10)
+- name: CUSTOMER_GROUP
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer Classification
+    description: Group or segment classification assigned to the customer for retail
+      sales analysis.
+    type_basis: from catalog dictionary type varchar(16)
+- name: CUSTOMER_GROUP_2_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Second-Level Customer Group
+    description: Name of the second-level customer group associated with the retail
+      sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_GROUP_5_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Fifth-level customer group name
+    description: Name of the fifth-level customer group associated with the sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: RETAIL_MARKET_TYPE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Retail market type
+    description: Type of retail market associated with the sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: OUTLET_FORMAT
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Retail outlet format
+    description: Retail outlet format or channel classification associated with the
+      sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: CUSTOMER_CITY
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Customer city
+    description: City of the customer associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SALES_AREA_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area code
+    description: Code identifying the sales area associated with the retail sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: SALES_AREA_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales area name
+    description: Name of the sales area associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: REGIONAL_OFFICE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office code
+    description: Code identifying the regional sales office associated with the retail
+      sales transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: REGIONAL_OFFICE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Regional office name
+    description: Name of the regional office associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: ZONE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Zone code
+    description: Code identifying the sales or location zone associated with the retail
+      transaction.
+    type_basis: from catalog dictionary type varchar(3)
+- name: ZONE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Zone name
+    description: Name of the geographic zone associated with the retail sales record
+      within the location hierarchy.
+    type_basis: from catalog dictionary type longtext
+- name: STATE_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - State code
+    description: Two-character code identifying the state associated with the retail
+      sales location.
+    type_basis: from catalog dictionary type varchar(2)
+- name: STATE_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - State name
+    description: Name of the state in the sales location hierarchy.
+    type_basis: from catalog dictionary type varchar(25)
+- name: DISTRICT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - District code
+    description: Code identifying the sales district associated with the retail sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(4)
+- name: DISTRICT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - District name
+    description: Name of the district associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(50)
+- name: SBU_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit code
+    description: Code identifying the strategic business unit associated with the
+      retail sales transaction.
+    type_basis: from catalog dictionary type longtext
+- name: SBU_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Strategic business unit name
+    description: Name of the strategic business unit associated with the retail sales
+      transaction.
+    type_basis: from catalog dictionary type longtext
+- name: DISTRIBUTION_CHANNEL_NM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Distribution channel name
+    description: Name of the distribution channel associated with the retail sales
+      transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: SALES_DIVISION_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Sales division name
+    description: Name of the sales division associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(21)
+- name: PLANT_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant code
+    description: Code identifying the plant associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(30)
+- name: PLANT_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Plant name
+    description: Name of the plant associated with the retail sales transaction.
+    type_basis: from catalog dictionary type varchar(40)
+- name: MRN_CODE
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms: []
+    description: Nullable MRN code associated with a retail sales record; the specific
+      business meaning is not defined by the available evidence.
+    type_basis: from catalog dictionary type varchar(21)
+- name: MRN_NAME
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Retail market region name
+    description: Name of the retail market region associated with the sales record.
+    type_basis: from catalog dictionary type varchar(35)
+- name: SHIPPED_QUANTITY
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Quantity shipped
+    description: Quantity of product shipped for the sales transaction, expressed
+      in the applicable sales unit.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: QUANTITY_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Quantity unit of measure
+    description: Unit of measure for the shipped quantity.
+    type_basis: from catalog dictionary type varchar(3)
+- name: NET_WEIGHT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Net product weight
+    description: Net weight of the products in the retail sales transaction, expressed
+      in a decimal quantity with up to six fractional digits.
+    type_basis: from catalog dictionary type decimal(18,6)
+- name: WEIGHT_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Weight unit of measure
+    description: Unit of measure for the associated weight quantity.
+    type_basis: from catalog dictionary type varchar(3)
+- name: SALES_VOLUME
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Product sales volume
+    description: Volume of products associated with the retail sales transaction,
+      recorded as a decimal measure; the unit is not specified.
+    type_basis: from catalog dictionary type decimal(37,6)
+- name: VOLUME_UOM
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Volume unit of measure
+    description: Unit of measure code for the recorded sales volume.
+    type_basis: from catalog dictionary type varchar(3)
+- name: INVOICE_AMOUNT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Invoice value
+    description: Invoice amount for the retail sales transaction, recorded as a decimal
+      value with four fractional digits; currency is unspecified.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Price per unit
+    description: Unit price for the sold product, expressed as a decimal amount per
+      unit.
+    type_basis: from catalog dictionary type decimal(22,4)
+- name: UNIT_PRICE_PER_MT
+  type: DECIMAL
+  is_calculated: false
+  not_null: false
+  properties:
+    synonyms:
+    - Unit Price per Metric Ton
+    description: Unit price per metric ton for the retail sales transaction; currency
+      is not specified.
+    type_basis: from catalog dictionary type decimal(39,10)
+
